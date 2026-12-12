@@ -306,7 +306,7 @@ radar.setLogger(&Serial2, HLK_LD2410::LOG_WARN); // to another port
 radar.setLogger(nullptr);                        // off
 ```
 
-More detailed messages, such as a hex dump of all the frames, have to be compiled in with the build flag `-D_LOG_LEVEL=7`. The levels are described at the beginning of [HLK_LD2410.h](src/HLK_LD2410.h).
+More detailed messages, such as a hex dump of all the frames, have to be compiled in with the build flag `-D_LOG_LEVEL=7`. The levels are described at the beginning of [HLK_LD2410.h](https://github.com/Gjorgjevikj/HLK_LD2410/blob/master/src/HLK_LD2410.h).
 
 <a name="limitations"></a>
 ### Limitations
@@ -319,7 +319,7 @@ More detailed messages, such as a hex dump of all the frames, have to be compile
 <a name="api-summary"></a>
 ## API summary
 
-All the types and constants belong to the class, for example `HLK_LD2410::BAUD_115200`. The full description of every function is in [HLK_LD2410.h](src/HLK_LD2410.h) and, as web pages, in `docs/html/index.html` of the downloaded library.
+All the types and constants belong to the class, for example `HLK_LD2410::BAUD_115200`. The full description of every function is in [HLK_LD2410.h](https://github.com/Gjorgjevikj/HLK_LD2410/blob/master/src/HLK_LD2410.h) and in the [online documentation](https://gjorgjevikj.github.io/HLK_LD2410/).
 
 ### Setup and reading
 
@@ -416,6 +416,6 @@ The functions that return `bool` return `true` if the radar confirmed the comman
 <a name="license"></a>
 ## License
 
-Released under the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html), see the [LICENSE](LICENSE) file.
+Released under the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html), see the [LICENSE](https://github.com/Gjorgjevikj/HLK_LD2410/blob/master/LICENSE) file.
 
 This library is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.

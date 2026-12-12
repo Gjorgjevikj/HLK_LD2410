@@ -6,3 +6,6 @@ __vm
 *.vcxproj
 *.vcxproj.filters 
 *.vcxproj.user
+
+test/test_runner*
+*.exe

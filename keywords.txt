@@ -52,6 +52,9 @@ maxStaticDistanceGates	KEYWORD2
 movementEnergyAtDistance	KEYWORD2
 restingEnergyAtDistance	KEYWORD2
 _dumpFrame	KEYWORD2
+setBluetoothPassword	KEYWORD2
+startAutoThreshold	KEYWORD2
+reqAutoThresholdStatus	KEYWORD2
 ######################################
 # Constants (LITERAL1)
 ######################################

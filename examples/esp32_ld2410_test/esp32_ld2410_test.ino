@@ -4,7 +4,6 @@
     Author:     DESKTOP-I9\Dejan
 */
 
-
 #if defined(ESP32)
 #if CONFIG_IDF_TARGET_ESP32 // ESP32/PICO-D4
 #define MONITOR_SERIAL Serial
@@ -37,27 +36,37 @@
 #define PLOT_ADPT
 
 #include <HLK_LD2410.h>
+#include <yaPushButton.h>
 
 HLK_LD2410 radar;
 unsigned int last_frame_ts = 0;
 const char* dr[] = { "0.75m", "0.2m", "???" };
 
-#define RESET_PIN 18
+#define PUSH_BUTTON_PIN 0
 
 bool emode = false;
 unsigned long loopStart;
 
+PushButton<> Button1(PUSH_BUTTON_PIN); 
+
+void waitButtonPress(const char * pre = NULL, const char * post = NULL)
+{
+    while(Button1.isDown())
+        delay(1);
+    if(pre)
+        Serial.println(pre);
+    while(!Button1.stateChanged())
+        delay(1);
+    if(post)
+        Serial.println(post);
+}
+
 void setup()
 {
     Serial.begin(115200); //Feedback over Serial Monitor
-    pinMode(RESET_PIN, OUTPUT);
-
-    digitalWrite(RESET_PIN, LOW);
-    delay(200);
-    digitalWrite(RESET_PIN, HIGH);
-    delay(500);
-
     rSerial.begin(256000, SERIAL_8N1, RADAR_RX_PIN, RADAR_TX_PIN); //UART for monitoring the radar
+    Button1.init();
+
     
     Serial.println("...will start in 2s.");
     delay(2000);
@@ -67,7 +76,7 @@ void setup()
     Serial.printf("sizeof(EngineeringFrame)=%d\n", sizeof(HLK_LD2410::EngineeringFrame));
     delay(200);
 
-
+    waitButtonPress("Press key to continue...");
 
     Serial.println("Starting Config mode...");
     if (!radar.enableConfigMode())
@@ -79,8 +88,10 @@ void setup()
 
     Serial.println("TRYING to... Read firmware version");
     HLK_LD2410::FirmwareVersion ver = radar.reqFirmwareVersion();
-    Serial.printf("FirmwareVersion %x.%02x.%08x (type%x)\n", ver.major, ver.minor, ver.bugfix, ver.type);
+    Serial.printf("FirmwareVersion %x.%02x.%08lx (type%x)\n", ver.major, ver.minor, ver.bugfix, ver.type);
     delay(500);
+
+    waitButtonPress("Press key to continue...");
 
     if (ver.major == 0)
     {
@@ -218,7 +229,7 @@ void setup()
     delay(500);
     
     if(radar.enableEngineeringMode())
-        Serial.println("Enabling EngineeringMode sucess");
+        Serial.println("Enabling EngineeringMode success");
     else
         Serial.println("Enabling EngineeringMode failed");
 
@@ -273,6 +284,9 @@ void setup()
     delay(200);
     */
 
+
+    waitButtonPress("Press key to continue...");
+
     Serial.println("Starting Config mode...");
     if(!radar.enableConfigMode())
         Serial.println("Entering config mode failed.");
@@ -299,6 +313,8 @@ void setup()
     
     delay(2000);
 
+    waitButtonPress("Press key to continue...");
+
     Serial.println("Reading radar parameters...");
     HLK_LD2410::RadarParameters par = radar.reqParameters();
     if (par.maxDistanceGateN)
@@ -319,6 +335,8 @@ void setup()
     }
     delay(500);
 
+    waitButtonPress("Press key to continue...");
+
     Serial.println("Enabling Engineering mode...");
     if (radar.enableEngineeringMode())
         Serial.println("Enabling EngineeringMode sucess");
@@ -328,6 +346,7 @@ void setup()
     Serial.flush();
     delay(1500);
     
+    waitButtonPress("Press key to continue...");
     Serial.println("Setting parameters...");
     if (radar.setSensitivity(8, 15, 20))
         Serial.println("setSensitivity(...) succsess");
@@ -335,7 +354,6 @@ void setup()
         Serial.println("setSensitivity(...) failed");
     delay(200);
     
-
     if (!radar.enableConfigMode())
         Serial.println("Entering config mode failed.");
     else
@@ -359,7 +377,7 @@ void setup()
     if (!radar.setBaudRate(HLK_LD2410::BAUD_256000))
         Serial.println("setBaudRate failed.");
     else
-        Serial.println("setBaudRate sucess.");
+        Serial.println("setBaudRate success.");
     */
 
     delay(200);
@@ -370,6 +388,7 @@ void setup()
     Serial.flush();
     delay(1500);
 
+    waitButtonPress("Press key to continue...");
     Serial.println("TRYING to...    restart");
     if (!radar.restart())
     {

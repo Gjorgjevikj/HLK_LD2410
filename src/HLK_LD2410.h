@@ -1085,26 +1085,39 @@ public:
 
 
     /// <summary>
-    /// DEBUGGING: Dumps the bytes of the last completely received frame 
+    /// DEBUGGING: Dumps the bytes of the last completely received frame
     /// </summary>
+    /// <remarks>Prints only if the frame dumps are compiled in (_LOG_LEVEL >= 7 build flag), otherwise does nothing,
+    /// so the calls can stay in a sketch</remarks>
     void _dumpLastFrame(const char* label = "", Print& dumpStream = HLK_LD2410_DEBUG_STREAM) const {
+#if HLK_LD2410_LOG_LEVEL >= 7
         dumpStream.print(label);
         _dumpFrame(bufferLastFrame, frameLength(bufferLastFrame), "[", "]", dumpStream);
+#else
+        (void)label; (void)dumpStream;
+#endif
     }
     void _dumpLastFrame(const String& label, Print& dumpStream = HLK_LD2410_DEBUG_STREAM) const { _dumpLastFrame(label.c_str(), dumpStream); }
 
     /// <summary>
-    /// DEBUGGING: Dumps the bytes of the last current (ongoing) frame 
+    /// DEBUGGING: Dumps the bytes of the current (ongoing) frame
     /// </summary>
+    /// <remarks>Prints only if the frame dumps are compiled in (_LOG_LEVEL >= 7 build flag), otherwise does nothing,
+    /// so the calls can stay in a sketch</remarks>
     void _dumpCurrentFrame(const char* label = "", Print& dumpStream = HLK_LD2410_DEBUG_STREAM) const {
+#if HLK_LD2410_LOG_LEVEL >= 7
         dumpStream.print(label);
         _dumpFrame(bufferCurrentFrame, currentFrameIndex, "[", "]", dumpStream);
+#else
+        (void)label; (void)dumpStream;
+#endif
     }
     void _dumpCurrentFrame(const String& label, Print& dumpStream = HLK_LD2410_DEBUG_STREAM) const { _dumpCurrentFrame(label.c_str(), dumpStream); }
 
     /// <summary>
-    /// DEBUGGING: Dumps a buffer as a frame 
+    /// DEBUGGING: Dumps a buffer as a frame
     /// </summary>
+    /// <remarks>Always prints (it is not affected by _LOG_LEVEL)</remarks>
     /// <remarks>pre / post are printed before / after the hex bytes; the const char* version allocates nothing
     /// (all internal calls pass string literals), the const String& version is for String labels</remarks>
     static void _dumpFrame(const uint8_t* buff, int len, const char* pre = "", const char* post = "", Print& dumpStream = HLK_LD2410_DEBUG_STREAM);

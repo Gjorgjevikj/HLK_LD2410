@@ -999,6 +999,24 @@ TEST(frame_dumps_only_when_compiled_in_and_enabled)
 #endif
 }
 
+TEST(dump_helpers_only_when_frame_dumps_compiled_in) // as in 0.9.3: no output at the default _LOG_LEVEL
+{
+    Rig r;
+    r.deliver(BASIC_DS);
+    CapturePrint out;
+    r.radar->_dumpLastFrame("L", out);
+    r.radar->_dumpCurrentFrame("C", out);
+#if HLK_LD2410_LOG_LEVEL >= 7
+    CHECK(out.text.find("L[f4f3f2f1") != std::string::npos);
+    CHECK(out.text.find("C[") != std::string::npos);
+#else
+    CHECK(out.text.empty());
+#endif
+    out.text.clear();
+    R::_dumpFrame(BASIC_DS.data(), 4, "<", ">", out); // always prints
+    CHECK(out.text == "<f4f3f2f1>\n" || out.text == "<f4f3f2f1>\r\n");
+}
+
 int main()
 {
     return testing::runAll();

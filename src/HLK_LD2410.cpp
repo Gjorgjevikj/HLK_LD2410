@@ -6,13 +6,14 @@ constexpr uint8_t HLK_LD2410::DAT_FOOT[4];
 constexpr uint8_t HLK_LD2410::ACK_HEAD[4];
 constexpr uint8_t HLK_LD2410::ACK_FOOT[4];
 
-HLK_LD2410::HLK_LD2410() : radarUART(nullptr), frameTimeOut(120), interCommandDelay(0), lastCommandIssuedAt(0),
+HLK_LD2410::HLK_LD2410() : radarUART(nullptr), frameTimeOut(50), interCommandDelay(0), lastCommandIssuedAt(0),
 #if defined(ARDUINO_ARCH_ESP32) || defined(ARDUINO_ARCH_ESP8266) || defined(ESP32) || defined(ESP8266)
     logOut(&HLK_LD2410_DEBUG_STREAM), logLevel(LOG_WARN) // as before: warnings on Serial
 #else
     logOut(nullptr), logLevel(LOG_OFF) // off until setLogger(): on boards with one UART Serial may be wired to the radar
 #endif
 {
+    protocolVer = 0;
     init();
 }
 
@@ -260,7 +261,12 @@ bool HLK_LD2410::enableConfigMode(uint8_t attempts)
         pendingPos = pendingLen = 0;
         write(reinterpret_cast<const uint8_t*>(&cmdEnableConfMode), sizeof(REQframeCommandWithValue));
         if (commandAccknowledged(ENABLE_CONFIG_MODE, readAckFrame(ENABLE_CONFIG_MODE), true))
+        {
+            const ACKframeEnableConfig* ack = reinterpret_cast<const ACKframeEnableConfig*>(bufferLastFrame);
+            if (ack->ifDataLength >= 0x0006) // carries the protocol version
+                protocolVer = ack->protocolVer;
             return inConfigMode = true;
+        }
         R_LOG_WARN("# Enable config mode not acknowledged\n");
     }
     return inConfigMode = false;
@@ -378,7 +384,6 @@ bool HLK_LD2410::reqAuxControl(AuxControl& aux)
     return true;
 }
 
-// UNTESTED on a real module
 bool HLK_LD2410::setBluetoothPassword(const char* password)
 {
     if (!password || strlen(password) != 6)

@@ -17,8 +17,8 @@
 #define RADAR_TX_PIN 27 // ESP32 pin connected to the radar RX
 #define RD01_BAUD 256000
 
-#define INTER_COMMAND_DELAY_MS 100 // pause between configuration commands
-#define ACK_TIMEOUT_MS 250         // the RD-01 may answer slower than the LD2410
+#define INTER_COMMAND_DELAY_MS 50 // pause between configuration commands
+#define ACK_TIMEOUT_MS 100        // the RD-01 may answer slower than the LD2410
 
 HLK_LD2410 radar;
 unsigned long lastFrameTS = 0;
@@ -39,8 +39,9 @@ void setup()
 
     HLK_LD2410::FirmwareVersion ver = radar.reqFirmwareVersion();
     Serial.print("Firmware: V");
-    Serial.print(ver.major); Serial.print('.');
-    Serial.print(ver.minor); Serial.print('.');
+    Serial.print(ver.major, HEX); Serial.print('.');
+    if (ver.minor < 0x10) Serial.print('0'); // the parts are hexadecimal digits: 0x07 is .07
+    Serial.print(ver.minor, HEX); Serial.print('.');
     Serial.println(ver.bugfix, HEX);
 
     HLK_LD2410::RadarParameters par = radar.reqParameters();

@@ -93,7 +93,7 @@ void setup()
     delay(500);
 
     HLK_LD2410::FirmwareVersion v = radar.reqFirmwareVersion();
-    Serial.printf("Firmware V%u.%02u.%08lx (the calibration needs 2.44 or newer)\n", v.major, v.minor, (unsigned long)v.bugfix);
+    Serial.printf("Firmware V%x.%02x.%08lx (the calibration needs 2.44 or newer)\n", v.major, v.minor, (unsigned long)v.bugfix);
     Serial.printf("Calibration state since power-on: %s\n", stateName(radar.reqAutoThresholdStatus()));
     calibrate();
     Serial.println("Send 'c' to calibrate again");

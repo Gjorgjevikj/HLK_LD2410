@@ -4,8 +4,8 @@
     Runs for SOAK_MINUTES at the full frame rate and counts:
       frames      complete data frames (basic / engineering)
       unknown     frames of an unexpected type
-      bad         implausible frames (state > 3, energy > 100, gate counts > 8): a proxy for
-                  corrupted frames, as the library does not check the inner markers / footer yet (H-3)
+      bad         implausible frames (state > 3, energy > 100, gate counts > 8): should stay 0,
+                  the library drops the corrupted frames
       gaps        intervals without frames longer than GAP_MS (lost frames)
       bytes       bytes received in loop() vs. bytes in the counted frames (the difference was discarded)
     Every CONFIG_CYCLE_MS it runs a config cycle: read the parameters, write the same values back,
@@ -82,8 +82,8 @@ void report(const char* title)
         st.cfgCycles, st.cfgFail, st.cfgMismatch);
 }
 
-#define INTER_COMMAND_DELAY_MS 100 // pause between configuration commands
-#define ACK_TIMEOUT_MS 250         // the RD-01 may answer slower than the LD2410
+#define INTER_COMMAND_DELAY_MS 50 // pause between configuration commands
+#define ACK_TIMEOUT_MS 100        // the RD-01 may answer slower than the LD2410
 
 void setup()
 {

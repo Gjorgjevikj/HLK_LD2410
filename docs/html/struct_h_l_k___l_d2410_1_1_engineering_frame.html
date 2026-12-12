@@ -14,6 +14,7 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="extra.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -21,9 +22,9 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
-  <td id="projectlogo"><img alt="Logo" src="Military_(4).png"/></td>
+  <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">HLK_LD2410<span id="projectnumber">&#160;0.9.3</span>
+   <div id="projectname">HLK_LD2410<span id="projectnumber">&#160;0.9.5</span>
    </div>
    <div id="projectbrief">Arduino library for the Hi-Link HLK-LD2410 radar sensor</div>
   </td>
@@ -68,6 +69,9 @@ $(document).ready(function(){initNavTree('struct_h_l_k___l_d2410_1_1_engineering
 </div><!--header-->
 <div class="contents">
 
+<p>Engineering mode data frame (45 bytes): the basic target data + the maximum gates, the energy per gate, the light level and the OUT pin state  
+ <a href="struct_h_l_k___l_d2410_1_1_engineering_frame.html#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="_h_l_k___l_d2410_8h_source.html">HLK_LD2410.h</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
@@ -96,8 +100,10 @@ Public Attributes</h2></td></tr>
 <tr class="separator:a6d243e72632e17180dd95876d0541573"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9e3828ffbbf9f3da0c0c337e5a2016bd"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_engineering_frame.html#a9e3828ffbbf9f3da0c0c337e5a2016bd">staticDistanceEnergy</a> [9]</td></tr>
 <tr class="separator:a9e3828ffbbf9f3da0c0c337e5a2016bd"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad797974b63804825d051f0da9643e8ec"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_engineering_frame.html#ad797974b63804825d051f0da9643e8ec">addInfo</a></td></tr>
-<tr class="separator:ad797974b63804825d051f0da9643e8ec"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a44d2e4d67cc919266e343464d8d42046"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_engineering_frame.html#a44d2e4d67cc919266e343464d8d42046">lightLevel</a></td></tr>
+<tr class="separator:a44d2e4d67cc919266e343464d8d42046"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7968976e811d81e5ed4c1671eb94e400"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_engineering_frame.html#a7968976e811d81e5ed4c1671eb94e400">outState</a></td></tr>
+<tr class="separator:a7968976e811d81e5ed4c1671eb94e400"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac3956f626a994960421c0aa14e3236bb"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_engineering_frame.html#ac3956f626a994960421c0aa14e3236bb">ifTail</a></td></tr>
 <tr class="separator:ac3956f626a994960421c0aa14e3236bb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a127f0f25a136414b178c537c47858534"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_engineering_frame.html#a127f0f25a136414b178c537c47858534">ifCheck</a></td></tr>
@@ -105,21 +111,9 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a608cc5bdf6172e9afc581d920e328576"><td class="memItemLeft" align="right" valign="top"><a class="el" href="union_h_l_k___l_d2410_1_1_frame_marker_type.html">FrameMarkerType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_engineering_frame.html#a608cc5bdf6172e9afc581d920e328576">trailer</a></td></tr>
 <tr class="separator:a608cc5bdf6172e9afc581d920e328576"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Member Data Documentation</h2>
-<a id="ad797974b63804825d051f0da9643e8ec" name="ad797974b63804825d051f0da9643e8ec"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad797974b63804825d051f0da9643e8ec">&#9670;&nbsp;</a></span>addInfo</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint16_t HLK_LD2410::EngineeringFrame::addInfo</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p >Engineering mode data frame (45 bytes): the basic target data + the maximum gates, the energy per gate, the light level and the OUT pin state </p>
+</div><h2 class="groupheader">Member Data Documentation</h2>
 <a id="a5001e0bfdada78645cc5ec96c5827fd0" name="a5001e0bfdada78645cc5ec96c5827fd0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5001e0bfdada78645cc5ec96c5827fd0">&#9670;&nbsp;</a></span>detectionDistance</h2>
 
@@ -204,6 +198,20 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a44d2e4d67cc919266e343464d8d42046" name="a44d2e4d67cc919266e343464d8d42046"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a44d2e4d67cc919266e343464d8d42046">&#9670;&nbsp;</a></span>lightLevel</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t HLK_LD2410::EngineeringFrame::lightLevel</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a952068fa9e3eb586e155ba9eaeb4324a" name="a952068fa9e3eb586e155ba9eaeb4324a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a952068fa9e3eb586e155ba9eaeb4324a">&#9670;&nbsp;</a></span>maxMovingDistanceGateN</h2>
 
@@ -268,6 +276,20 @@ Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="struct_h_l_k___l_d2410_1_1_target_data.html">TargetData</a> HLK_LD2410::EngineeringFrame::movingTarget</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7968976e811d81e5ed4c1671eb94e400" name="a7968976e811d81e5ed4c1671eb94e400"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7968976e811d81e5ed4c1671eb94e400">&#9670;&nbsp;</a></span>outState</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t HLK_LD2410::EngineeringFrame::outState</td>
         </tr>
       </table>
 </div><div class="memdoc">

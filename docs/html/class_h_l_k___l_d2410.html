@@ -14,6 +14,7 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="extra.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -21,9 +22,9 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
-  <td id="projectlogo"><img alt="Logo" src="Military_(4).png"/></td>
+  <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">HLK_LD2410<span id="projectnumber">&#160;0.9.3</span>
+   <div id="projectname">HLK_LD2410<span id="projectnumber">&#160;0.9.5</span>
    </div>
    <div id="projectbrief">Arduino library for the Hi-Link HLK-LD2410 radar sensor</div>
   </td>
@@ -66,50 +67,84 @@ $(document).ready(function(){initNavTree('class_h_l_k___l_d2410.html',''); initR
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
+<a href="#pub-static-attribs">Static Public Attributes</a> &#124;
 <a href="class_h_l_k___l_d2410-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">HLK_LD2410 Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
 
+<p>The radar sensor, connected to a UART. One object per sensor, see <a class="el" href="class_h_l_k___l_d2410.html#a9d3d32062d49f4e7f319e4c0c37f65d4" title="Initialize the radar sensor and associate it to UART">begin()</a> and <a class="el" href="class_h_l_k___l_d2410.html#a370a22be075595ca1912abfab0c672f0" title="Reads the data coming from the radar sensor">read()</a>  
+ <a href="class_h_l_k___l_d2410.html#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="_h_l_k___l_d2410_8h_source.html">HLK_LD2410.h</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_a_c_kframe_auto_threshold.html">ACKframeAutoThreshold</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">ACK frame of the query automatic threshold calibration command (0x001B) - UNTESTED  <a href="struct_h_l_k___l_d2410_1_1_a_c_kframe_auto_threshold.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_a_c_kframe_aux_control.html">ACKframeAuxControl</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">ACK frame of the read light-assisted OUT pin control command (0x00AE)  <a href="struct_h_l_k___l_d2410_1_1_a_c_kframe_aux_control.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_a_c_kframe_command.html">ACKframeCommand</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">ACK frame without data (length 4): command word | 0x0100 and the status (0 success, 1 failure)  <a href="struct_h_l_k___l_d2410_1_1_a_c_kframe_command.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_a_c_kframe_distance_resolution.html">ACKframeDistanceResolution</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">ACK frame of the read distance resolution command (0x00AB)  <a href="struct_h_l_k___l_d2410_1_1_a_c_kframe_distance_resolution.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_a_c_kframe_enable_config.html">ACKframeEnableConfig</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">ACK frame of the enable configuration mode command: status, protocol version and buffer size of the sensor  <a href="struct_h_l_k___l_d2410_1_1_a_c_kframe_enable_config.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_a_c_kframe_firmware_version.html">ACKframeFirmwareVersion</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">ACK frame of the read firmware version command (0x00A0)  <a href="struct_h_l_k___l_d2410_1_1_a_c_kframe_firmware_version.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_a_c_kframe_mac_address.html">ACKframeMacAddress</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">ACK frame of the read MAC address command (0x00A5)  <a href="struct_h_l_k___l_d2410_1_1_a_c_kframe_mac_address.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_a_c_kframe_parameter.html">ACKframeParameter</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">ACK frame of the read parameters command (0x0061)  <a href="struct_h_l_k___l_d2410_1_1_a_c_kframe_parameter.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_aux_control.html">AuxControl</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The light-assisted OUT pin control configuration (4-byte value of commands 0x00AD / 0x00AE)  <a href="struct_h_l_k___l_d2410_1_1_aux_control.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_engineering_frame.html">EngineeringFrame</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Engineering mode data frame (45 bytes): the basic target data + the maximum gates, the energy per gate, the light level and the OUT pin state  <a href="struct_h_l_k___l_d2410_1_1_engineering_frame.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_firmware_version.html">FirmwareVersion</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">struct representing the firmware version of the radar sensor (contains the firmware type, major, minor and bugfix parts of the version)  <a href="struct_h_l_k___l_d2410_1_1_firmware_version.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">union &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="union_h_l_k___l_d2410_1_1_frame_marker_type.html">FrameMarkerType</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frame header / trailer: 4 marker bytes, accessible as a little endian word or as bytes  <a href="union_h_l_k___l_d2410_1_1_frame_marker_type.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_frame_start.html">FrameStart</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The common start of all frames: header, length of the intra-frame data and (for data frames) the frame type  <a href="struct_h_l_k___l_d2410_1_1_frame_start.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_m_a_caddress.html">MACaddress</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bluetooth MAC address of the sensor (6 bytes)  <a href="struct_h_l_k___l_d2410_1_1_m_a_caddress.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_radar_parameters.html">RadarParameters</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">struct representing the parameters of the radar sensor (#gates, motionSensitivity and StaticSensitivity per gate, noPersonDuration)  <a href="struct_h_l_k___l_d2410_1_1_radar_parameters.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">struct representing the parameters of the radar sensor (highest gates, sensitivity per gate, no-person duration)  <a href="struct_h_l_k___l_d2410_1_1_radar_parameters.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_reporting_frame.html">ReportingFrame</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Basic data frame (23 bytes): target state, moving and stationary target data, detection distance  <a href="struct_h_l_k___l_d2410_1_1_reporting_frame.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_r_e_qframe_aux_control.html">REQframeAuxControl</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Command frame of the set light-assisted OUT pin control command (0x00AD)  <a href="struct_h_l_k___l_d2410_1_1_r_e_qframe_aux_control.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_r_e_qframe_bt_password.html">REQframeBtPassword</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Command frame of the set Bluetooth password command (0x00A9): 6 ASCII characters  <a href="struct_h_l_k___l_d2410_1_1_r_e_qframe_bt_password.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_r_e_qframe_command.html">REQframeCommand</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Command frame without a value (FD FC FB FA, length 2, command word, 04 03 02 01)  <a href="struct_h_l_k___l_d2410_1_1_r_e_qframe_command.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_r_e_qframe_command_with_value.html">REQframeCommandWithValue</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Command frame with a 2-byte value (length 4), e.g. enable configuration mode, baud rate, Bluetooth, distance resolution  <a href="struct_h_l_k___l_d2410_1_1_r_e_qframe_command_with_value.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_r_e_qframe_set_parameters.html">REQframeSetParameters</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Command frame with three word / value pairs (length 20): set maximum distance gates and duration (0x0060), set gate sensitivity (0x0064)  <a href="struct_h_l_k___l_d2410_1_1_r_e_qframe_set_parameters.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_target_data.html">TargetData</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distance (cm) and energy (0-100) of a target  <a href="struct_h_l_k___l_d2410_1_1_target_data.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-types" name="pub-types"></a>
@@ -124,6 +159,7 @@ Public Types</h2></td></tr>
 , <a class="el" href="class_h_l_k___l_d2410.html#aaee79e6cd6622844897f6fca82a07ccdab1fd4fd25aed841bf29dd8c237891f36">UNKNOWN_FRAME</a> = 0xfe
 <br />
  }</td></tr>
+<tr class="memdesc:aaee79e6cd6622844897f6fca82a07ccd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Type of a received frame (see <a class="el" href="class_h_l_k___l_d2410.html#af7bcaa93faea50c96b32e0472bd92dfb" title="Returns the type of the current/last frame">frameType()</a>)  <a href="class_h_l_k___l_d2410.html#aaee79e6cd6622844897f6fca82a07ccd">More...</a><br /></td></tr>
 <tr class="separator:aaee79e6cd6622844897f6fca82a07ccd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0fbe7681645f3d9871cc062537a00348"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348">RadarCommand</a> : uint16_t { <br />
 &#160;&#160;<a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348a35265bd87889fdab571a179b5d82747e">ENABLE_CONFIG_MODE</a> = 0x00FF
@@ -144,8 +180,15 @@ Public Types</h2></td></tr>
 &#160;&#160;<a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348acdb61146c72e9f9d78f3c1536289b1c7">READ_MAC_ADDRESS</a> = 0x00A5
 , <a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348a6cf1f81c4ebad9cda76291061f20e24d">SET_DISTANCE_RESOLUTION</a> = 0x00AA
 , <a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348a85bcf81d5b59c034cc26b4cfbfd2fb49">READ_DISTANCE_RESOLUTION</a> = 0x00AB
+, <a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348abb2343af06e10be698a7ddd4590cc406">SET_AUX_CONTROL</a> = 0x00AD
+, <br />
+&#160;&#160;<a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348a33024bbbcd2d263c77fd6f74262e4c93">READ_AUX_CONTROL</a> = 0x00AE
+, <a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348a68644e25aba2e5cebebb0cdb712fe60b">SET_BT_PASSWORD</a> = 0x00A9
+, <a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348a6dd70e536a62923563f5fc6b83228bf7">START_AUTO_THRESHOLD</a> = 0x000B
+, <a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348a0fd82af1a004e980e332458069156eb9">QUERY_AUTO_THRESHOLD</a> = 0x001B
 <br />
  }</td></tr>
+<tr class="memdesc:a0fbe7681645f3d9871cc062537a00348"><td class="mdescLeft">&#160;</td><td class="mdescRight">Command words of the configuration commands (the ACK frame echoes the command word | 0x0100)  <a href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348">More...</a><br /></td></tr>
 <tr class="separator:a0fbe7681645f3d9871cc062537a00348"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a97c47dceab1353e79f23a1fd7ff1bec0"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a97c47dceab1353e79f23a1fd7ff1bec0">BaudRate</a> : uint16_t { <br />
 &#160;&#160;<a class="el" href="class_h_l_k___l_d2410.html#a97c47dceab1353e79f23a1fd7ff1bec0aca0bbae773e088271f7d33783a5480ab">BAUD_9600</a> = 0X0001
@@ -165,6 +208,7 @@ Public Types</h2></td></tr>
 , <a class="el" href="class_h_l_k___l_d2410.html#a6eb62dc23e8755c7e99b4a45b3d054d8af8177c7160508ffc33a83d99bfc29e42">DR_0_2</a> = 0x0001
 , <a class="el" href="class_h_l_k___l_d2410.html#a6eb62dc23e8755c7e99b4a45b3d054d8a0b168c92284db79906305dc152c6a8b0">DR_ERROR</a> = 0x00ff
  }</td></tr>
+<tr class="memdesc:a6eb62dc23e8755c7e99b4a45b3d054d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distance resolution (size of one distance gate) - DR_ERROR is returned by <a class="el" href="class_h_l_k___l_d2410.html#a8efd45d472265817b56056aa474eca81" title="Returns the distance resolution of the radar sensor">reqDistanceResolution()</a> if reading failed  <a href="class_h_l_k___l_d2410.html#a6eb62dc23e8755c7e99b4a45b3d054d8">More...</a><br /></td></tr>
 <tr class="separator:a6eb62dc23e8755c7e99b4a45b3d054d8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abbd920a39b4a92860a1e3e015969b813"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#abbd920a39b4a92860a1e3e015969b813">GateType</a> : uint32_t { <br />
 &#160;&#160;<a class="el" href="class_h_l_k___l_d2410.html#abbd920a39b4a92860a1e3e015969b813a5942f8ae9c97f6e17d8bdd6db2ba87e0">GATE_0</a> = 0x00000000
@@ -181,6 +225,7 @@ Public Types</h2></td></tr>
 , <a class="el" href="class_h_l_k___l_d2410.html#abbd920a39b4a92860a1e3e015969b813aaa9bbce88bec1741474c92a058328af7">GATE_ALL</a> = 0x0000ffff
 <br />
  }</td></tr>
+<tr class="memdesc:abbd920a39b4a92860a1e3e015969b813"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distance gate selector for <a class="el" href="class_h_l_k___l_d2410.html#a5983b45e6cd2c4377d69b8eecb071e92" title="Sets the sensitivity of the radar sensor for a specified gate (distance)">setSensitivity()</a> - GATE_ALL sets the same sensitivity for all gates  <a href="class_h_l_k___l_d2410.html#abbd920a39b4a92860a1e3e015969b813">More...</a><br /></td></tr>
 <tr class="separator:abbd920a39b4a92860a1e3e015969b813"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:adcc46cb9a54c79404a3e49d0f233454c"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#adcc46cb9a54c79404a3e49d0f233454c">FrameField</a> : uint32_t { <br />
 &#160;&#160;<a class="el" href="class_h_l_k___l_d2410.html#adcc46cb9a54c79404a3e49d0f233454cab834ac0b7c3c664584e94927f63dd563">CMD_FRAME_HEADER</a> = 0xFAFBFCFD
@@ -192,33 +237,68 @@ Public Types</h2></td></tr>
 , <a class="el" href="class_h_l_k___l_d2410.html#adcc46cb9a54c79404a3e49d0f233454ca4591b0060f1dc0ea942861fb7e59953b">DAT_FRAME_TRAILER</a> = 0xF5F6F7F8
 <br />
  }</td></tr>
+<tr class="memdesc:adcc46cb9a54c79404a3e49d0f233454c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frame header and trailer words (the 4 marker bytes read as a little endian uint32_t)  <a href="class_h_l_k___l_d2410.html#adcc46cb9a54c79404a3e49d0f233454c">More...</a><br /></td></tr>
 <tr class="separator:adcc46cb9a54c79404a3e49d0f233454c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4699629323289c0d6cb8a979b73394b3"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a4699629323289c0d6cb8a979b73394b3">FrameHeadByte</a> : uint8_t { <a class="el" href="class_h_l_k___l_d2410.html#a4699629323289c0d6cb8a979b73394b3a6838b6b5354ece1053fec0e589307f1e">ACK_FRAME_HEAD_BYTE</a> = 0xfd
 , <a class="el" href="class_h_l_k___l_d2410.html#a4699629323289c0d6cb8a979b73394b3a28e78ce80c767817debedce957674d59">DAT_FRAME_HEAD_BYTE</a> = 0xf4
  }</td></tr>
+<tr class="memdesc:a4699629323289c0d6cb8a979b73394b3"><td class="mdescLeft">&#160;</td><td class="mdescRight">First byte of the frame header - a frame can start only with one of these  <a href="class_h_l_k___l_d2410.html#a4699629323289c0d6cb8a979b73394b3">More...</a><br /></td></tr>
 <tr class="separator:a4699629323289c0d6cb8a979b73394b3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a865f74f467a85eae9bb948373328115c"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a865f74f467a85eae9bb948373328115c">BluetoothMode</a> : uint16_t { <a class="el" href="class_h_l_k___l_d2410.html#a865f74f467a85eae9bb948373328115ca924d42517495011820d562094f08b385">BluetoothOff</a> = 0X000
-, <a class="el" href="class_h_l_k___l_d2410.html#a865f74f467a85eae9bb948373328115ca3b724e5ea765bebf7c19d3a9c6971e5f">BluetoothOn</a> = 0X0001
+<tr class="memitem:a865f74f467a85eae9bb948373328115c"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a865f74f467a85eae9bb948373328115c">BluetoothMode</a> : uint16_t { <a class="el" href="class_h_l_k___l_d2410.html#a865f74f467a85eae9bb948373328115ca924d42517495011820d562094f08b385">BluetoothOff</a> = 0x0000
+, <a class="el" href="class_h_l_k___l_d2410.html#a865f74f467a85eae9bb948373328115ca3b724e5ea765bebf7c19d3a9c6971e5f">BluetoothOn</a> = 0x0001
  }</td></tr>
+<tr class="memdesc:a865f74f467a85eae9bb948373328115c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bluetooth on / off for <a class="el" href="class_h_l_k___l_d2410.html#a2e9b94175a9b441822529f36f3bf8da8" title="Turns Bluetooth ON / OFF">setBluetooth()</a>  <a href="class_h_l_k___l_d2410.html#a865f74f467a85eae9bb948373328115c">More...</a><br /></td></tr>
 <tr class="separator:a865f74f467a85eae9bb948373328115c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a23db76cf785e66fd89bc4575f7321abf"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a23db76cf785e66fd89bc4575f7321abf">LightControl</a> : uint8_t { <a class="el" href="class_h_l_k___l_d2410.html#a23db76cf785e66fd89bc4575f7321abfad0f95bb5112d41e563a8c9580ca0c559">LIGHT_CONTROL_OFF</a> = 0x00
+, <a class="el" href="class_h_l_k___l_d2410.html#a23db76cf785e66fd89bc4575f7321abfab101ecf52f2b37aa045793b3c5c8f1db">LIGHT_BELOW_THRESHOLD</a> = 0x01
+, <a class="el" href="class_h_l_k___l_d2410.html#a23db76cf785e66fd89bc4575f7321abfaeeccdb9a89d22eebcbf2c82b6405d4e5">LIGHT_ABOVE_THRESHOLD</a> = 0x02
+ }</td></tr>
+<tr class="memdesc:a23db76cf785e66fd89bc4575f7321abf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Light-assisted control of the OUT pin (command 0x00AD, datasheet Table 9)  <a href="class_h_l_k___l_d2410.html#a23db76cf785e66fd89bc4575f7321abf">More...</a><br /></td></tr>
+<tr class="separator:a23db76cf785e66fd89bc4575f7321abf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af58127f547921484af09c95cc09925dc"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#af58127f547921484af09c95cc09925dc">OutDefault</a> : uint8_t { <a class="el" href="class_h_l_k___l_d2410.html#af58127f547921484af09c95cc09925dca737dd5e5febcd391a16614addd870de4">OUT_DEFAULT_LOW</a> = 0x00
+, <a class="el" href="class_h_l_k___l_d2410.html#af58127f547921484af09c95cc09925dca282ee410cfc47d834bae20ebd10e5958">OUT_DEFAULT_HIGH</a> = 0x01
+ }</td></tr>
+<tr class="memdesc:af58127f547921484af09c95cc09925dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Electrical level of the OUT pin when no person is present (command 0x00AD, datasheet Table 9)  <a href="class_h_l_k___l_d2410.html#af58127f547921484af09c95cc09925dc">More...</a><br /></td></tr>
+<tr class="separator:af58127f547921484af09c95cc09925dc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8fb3d1023c49f4653edbc155cda9ba8d"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a8fb3d1023c49f4653edbc155cda9ba8d">LogLevel</a> : uint8_t { <br />
+&#160;&#160;<a class="el" href="class_h_l_k___l_d2410.html#a8fb3d1023c49f4653edbc155cda9ba8da440693e429be7d9431be9bbf64d2e559">LOG_OFF</a> = 0
+, <a class="el" href="class_h_l_k___l_d2410.html#a8fb3d1023c49f4653edbc155cda9ba8da57a6351df93e874cfdc0a53f384ac41f">LOG_ERROR</a> = 1
+, <a class="el" href="class_h_l_k___l_d2410.html#a8fb3d1023c49f4653edbc155cda9ba8daf2ea1c2e308ca74d4f1c926498bbab47">LOG_WARN</a> = 2
+, <a class="el" href="class_h_l_k___l_d2410.html#a8fb3d1023c49f4653edbc155cda9ba8da25568b43be85a4b65625189ec196f520">LOG_INFO</a> = 4
+, <br />
+&#160;&#160;<a class="el" href="class_h_l_k___l_d2410.html#a8fb3d1023c49f4653edbc155cda9ba8da4d4002e883ae0aec3542af30db012a3b">LOG_DEBUG</a> = 6
+, <a class="el" href="class_h_l_k___l_d2410.html#a8fb3d1023c49f4653edbc155cda9ba8da04198f4d6c989bf871b561984ccae377">LOG_FRAMES</a> = 7
+, <a class="el" href="class_h_l_k___l_d2410.html#a8fb3d1023c49f4653edbc155cda9ba8da6637abb894d95009e5ff338be044dea3">LOG_VERBOSE</a> = 8
+<br />
+ }</td></tr>
+<tr class="memdesc:a8fb3d1023c49f4653edbc155cda9ba8d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Log levels for <a class="el" href="class_h_l_k___l_d2410.html#a59e29b8f83e9ae8b74aa98c266f2bea0" title="Sets where the library&#39;s log messages go and how much is printed">setLogger()</a> - only the levels compiled in (_LOG_LEVEL build flag, default 2) can be printed  <a href="class_h_l_k___l_d2410.html#a8fb3d1023c49f4653edbc155cda9ba8d">More...</a><br /></td></tr>
+<tr class="separator:a8fb3d1023c49f4653edbc155cda9ba8d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae1921cf361b7cd7c013b0f69185d3528"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#ae1921cf361b7cd7c013b0f69185d3528">AutoThresholdStatus</a> : uint16_t { <a class="el" href="class_h_l_k___l_d2410.html#ae1921cf361b7cd7c013b0f69185d3528abcb192e3e1ff25024a5e4ec9d523cf5e">AUTO_THRESHOLD_NOT_RUN</a> = 0x0000
+, <a class="el" href="class_h_l_k___l_d2410.html#ae1921cf361b7cd7c013b0f69185d3528a834448b44f516a1210c3c5b223b2ba22">AUTO_THRESHOLD_RUNNING</a> = 0x0001
+, <a class="el" href="class_h_l_k___l_d2410.html#ae1921cf361b7cd7c013b0f69185d3528ada31e8f8c20496dd5e097a545b94dd06">AUTO_THRESHOLD_DONE</a> = 0x0002
+, <a class="el" href="class_h_l_k___l_d2410.html#ae1921cf361b7cd7c013b0f69185d3528a9b868a1f55b8826ed4413d92ee569167">AUTO_THRESHOLD_ERROR</a> = 0xFFFF
+ }</td></tr>
+<tr class="memdesc:ae1921cf361b7cd7c013b0f69185d3528"><td class="mdescLeft">&#160;</td><td class="mdescRight">State of the automatic threshold calibration (see <a class="el" href="class_h_l_k___l_d2410.html#a552eb827e2acb54e2c735fce1cbd2a14" title="Returns the state of the automatic threshold calibration (command 0x001B, firmware &gt;= 2....">reqAutoThresholdStatus()</a>) - UNTESTED  <a href="class_h_l_k___l_d2410.html#ae1921cf361b7cd7c013b0f69185d3528">More...</a><br /></td></tr>
+<tr class="separator:ae1921cf361b7cd7c013b0f69185d3528"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8a3f9237be4cf5dc2fd5fda0ce0162e6"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a8a3f9237be4cf5dc2fd5fda0ce0162e6">FrameCL</a> : bool { <a class="el" href="class_h_l_k___l_d2410.html#a8a3f9237be4cf5dc2fd5fda0ce0162e6aebc5cbc7d415765588ace67e0631ac49">CURRENT_FRAME</a> = false
 , <a class="el" href="class_h_l_k___l_d2410.html#a8a3f9237be4cf5dc2fd5fda0ce0162e6a2ff4f2527240f3db1d12dd55841f6b5f">LAST_FRAME</a> = true
  }</td></tr>
+<tr class="memdesc:a8a3f9237be4cf5dc2fd5fda0ce0162e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frame selector for <a class="el" href="class_h_l_k___l_d2410.html#af7bcaa93faea50c96b32e0472bd92dfb" title="Returns the type of the current/last frame">frameType()</a> and <a class="el" href="class_h_l_k___l_d2410.html#aa74a35819c158af0383d865c389f93dc" title="Returns the timestamp (millis) of the current/last frame">frameStartMillis()</a>: the frame being received or the last completely received one  <a href="class_h_l_k___l_d2410.html#a8a3f9237be4cf5dc2fd5fda0ce0162e6">More...</a><br /></td></tr>
 <tr class="separator:a8a3f9237be4cf5dc2fd5fda0ce0162e6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ae1f16b106b5c2b6f36fddef8e070d080"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#ae1f16b106b5c2b6f36fddef8e070d080">HLK_LD2410</a> ()</td></tr>
-<tr class="memdesc:ae1f16b106b5c2b6f36fddef8e070d080"><td class="mdescLeft">&#160;</td><td class="mdescRight">Class representing the radar sensor communicates to the radar through the UART  <a href="class_h_l_k___l_d2410.html#ae1f16b106b5c2b6f36fddef8e070d080">More...</a><br /></td></tr>
+<tr class="memdesc:ae1f16b106b5c2b6f36fddef8e070d080"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates the object, nothing is sent to the sensor. Call <a class="el" href="class_h_l_k___l_d2410.html#a9d3d32062d49f4e7f319e4c0c37f65d4" title="Initialize the radar sensor and associate it to UART">begin()</a> before using the other functions  <a href="class_h_l_k___l_d2410.html#ae1f16b106b5c2b6f36fddef8e070d080">More...</a><br /></td></tr>
 <tr class="separator:ae1f16b106b5c2b6f36fddef8e070d080"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9d3d32062d49f4e7f319e4c0c37f65d4"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a9d3d32062d49f4e7f319e4c0c37f65d4">begin</a> (Stream &amp;rStream)</td></tr>
 <tr class="memdesc:a9d3d32062d49f4e7f319e4c0c37f65d4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the radar sensor and associate it to UART  <a href="class_h_l_k___l_d2410.html#a9d3d32062d49f4e7f319e4c0c37f65d4">More...</a><br /></td></tr>
 <tr class="separator:a9d3d32062d49f4e7f319e4c0c37f65d4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9d22032d55f0614a1a649287e9d47b4c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a9d22032d55f0614a1a649287e9d47b4c">setFrameTimeOut</a> (unsigned long timeout)</td></tr>
-<tr class="memdesc:a9d22032d55f0614a1a649287e9d47b4c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the timeout for waiting for an accknowledgement frame  <a href="class_h_l_k___l_d2410.html#a9d22032d55f0614a1a649287e9d47b4c">More...</a><br /></td></tr>
+<tr class="memdesc:a9d22032d55f0614a1a649287e9d47b4c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the timeout for waiting for an acknowledgement frame  <a href="class_h_l_k___l_d2410.html#a9d22032d55f0614a1a649287e9d47b4c">More...</a><br /></td></tr>
 <tr class="separator:a9d22032d55f0614a1a649287e9d47b4c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aaf8e405bff05e824d7241b4ce26164ad"><td class="memItemLeft" align="right" valign="top">unsigned long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#aaf8e405bff05e824d7241b4ce26164ad">getFrameTimeOut</a> () const</td></tr>
-<tr class="memdesc:aaf8e405bff05e824d7241b4ce26164ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the timeout for waiting for an accknowledgement frame in milliseconds  <a href="class_h_l_k___l_d2410.html#aaf8e405bff05e824d7241b4ce26164ad">More...</a><br /></td></tr>
+<tr class="memdesc:aaf8e405bff05e824d7241b4ce26164ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the timeout for waiting for an acknowledgement frame in milliseconds  <a href="class_h_l_k___l_d2410.html#aaf8e405bff05e824d7241b4ce26164ad">More...</a><br /></td></tr>
 <tr class="separator:aaf8e405bff05e824d7241b4ce26164ad"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a71a355cd1a320bb51770a39a3ccc34a7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a71a355cd1a320bb51770a39a3ccc34a7">setInterCommandDelay</a> (unsigned long interComDelay)</td></tr>
 <tr class="memdesc:a71a355cd1a320bb51770a39a3ccc34a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the minimum time between issuing two successive commands to the radar  <a href="class_h_l_k___l_d2410.html#a71a355cd1a320bb51770a39a3ccc34a7">More...</a><br /></td></tr>
@@ -231,15 +311,15 @@ Public Member Functions</h2></td></tr>
   <a href="class_h_l_k___l_d2410.html#a30c0bca316821c1a8c4a5f8097baaf4f">More...</a><br /></td></tr>
 <tr class="separator:a30c0bca316821c1a8c4a5f8097baaf4f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a117f86a482759667027a873864b0d776"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a117f86a482759667027a873864b0d776">enableEngineeringMode</a> ()</td></tr>
-<tr class="memdesc:a117f86a482759667027a873864b0d776"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables the Enginnering mode on the radar sesnsor <br  />
+<tr class="memdesc:a117f86a482759667027a873864b0d776"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enables the Engineering mode on the radar sensor <br  />
   <a href="class_h_l_k___l_d2410.html#a117f86a482759667027a873864b0d776">More...</a><br /></td></tr>
 <tr class="separator:a117f86a482759667027a873864b0d776"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a411a47b445fb963f0965c9be7d2f5902"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a411a47b445fb963f0965c9be7d2f5902">disableEngineeringMode</a> ()</td></tr>
-<tr class="memdesc:a411a47b445fb963f0965c9be7d2f5902"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disable the Enginnering mode on the radar sesnsor <br  />
+<tr class="memdesc:a411a47b445fb963f0965c9be7d2f5902"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disable the Engineering mode on the radar sensor <br  />
   <a href="class_h_l_k___l_d2410.html#a411a47b445fb963f0965c9be7d2f5902">More...</a><br /></td></tr>
 <tr class="separator:a411a47b445fb963f0965c9be7d2f5902"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a11b051c0ca145df1cf9a09072164734d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a11b051c0ca145df1cf9a09072164734d">reset</a> ()</td></tr>
-<tr class="memdesc:a11b051c0ca145df1cf9a09072164734d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resets the radar sensor - perfoms a factory reset to defaults  <a href="class_h_l_k___l_d2410.html#a11b051c0ca145df1cf9a09072164734d">More...</a><br /></td></tr>
+<tr class="memdesc:a11b051c0ca145df1cf9a09072164734d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resets the radar sensor - performs a factory reset to defaults  <a href="class_h_l_k___l_d2410.html#a11b051c0ca145df1cf9a09072164734d">More...</a><br /></td></tr>
 <tr class="separator:a11b051c0ca145df1cf9a09072164734d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a278fbd7777b10464665478edb9e7b9c9"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a278fbd7777b10464665478edb9e7b9c9">restart</a> ()</td></tr>
 <tr class="memdesc:a278fbd7777b10464665478edb9e7b9c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restart the radar sensor  <a href="class_h_l_k___l_d2410.html#a278fbd7777b10464665478edb9e7b9c9">More...</a><br /></td></tr>
@@ -257,14 +337,38 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a5983b45e6cd2c4377d69b8eecb071e92"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the sensitivity of the radar sensor for a specified gate (distance)  <a href="class_h_l_k___l_d2410.html#a5983b45e6cd2c4377d69b8eecb071e92">More...</a><br /></td></tr>
 <tr class="separator:a5983b45e6cd2c4377d69b8eecb071e92"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad67daca1c5fcf32ff1f507bf9b5493c8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#ad67daca1c5fcf32ff1f507bf9b5493c8">setDistanceResolution</a> (<a class="el" href="class_h_l_k___l_d2410.html#a6eb62dc23e8755c7e99b4a45b3d054d8">DistanceResolution</a> distR)</td></tr>
-<tr class="memdesc:ad67daca1c5fcf32ff1f507bf9b5493c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the distance resolution for the gares (0.2m/0.75m)  <a href="class_h_l_k___l_d2410.html#ad67daca1c5fcf32ff1f507bf9b5493c8">More...</a><br /></td></tr>
+<tr class="memdesc:ad67daca1c5fcf32ff1f507bf9b5493c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the distance resolution for the gates (0.2m/0.75m)  <a href="class_h_l_k___l_d2410.html#ad67daca1c5fcf32ff1f507bf9b5493c8">More...</a><br /></td></tr>
 <tr class="separator:ad67daca1c5fcf32ff1f507bf9b5493c8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8efd45d472265817b56056aa474eca81"><td class="memItemLeft" align="right" valign="top"><a class="el" href="class_h_l_k___l_d2410.html#a6eb62dc23e8755c7e99b4a45b3d054d8">DistanceResolution</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a8efd45d472265817b56056aa474eca81">reqDistanceResolution</a> ()</td></tr>
 <tr class="memdesc:a8efd45d472265817b56056aa474eca81"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the distance resolution of the radar sensor  <a href="class_h_l_k___l_d2410.html#a8efd45d472265817b56056aa474eca81">More...</a><br /></td></tr>
 <tr class="separator:a8efd45d472265817b56056aa474eca81"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a59e29b8f83e9ae8b74aa98c266f2bea0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a59e29b8f83e9ae8b74aa98c266f2bea0">setLogger</a> (Print *out, <a class="el" href="class_h_l_k___l_d2410.html#a8fb3d1023c49f4653edbc155cda9ba8d">LogLevel</a> level=<a class="el" href="class_h_l_k___l_d2410.html#a8fb3d1023c49f4653edbc155cda9ba8daf2ea1c2e308ca74d4f1c926498bbab47">LOG_WARN</a>)</td></tr>
+<tr class="memdesc:a59e29b8f83e9ae8b74aa98c266f2bea0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets where the library's log messages go and how much is printed  <a href="class_h_l_k___l_d2410.html#a59e29b8f83e9ae8b74aa98c266f2bea0">More...</a><br /></td></tr>
+<tr class="separator:a59e29b8f83e9ae8b74aa98c266f2bea0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa80bb5a1e2a2ea590bee7e8a7042f034"><td class="memItemLeft" align="right" valign="top">Print *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#aa80bb5a1e2a2ea590bee7e8a7042f034">logger</a> () const</td></tr>
+<tr class="memdesc:aa80bb5a1e2a2ea590bee7e8a7042f034"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the current log destination  <a href="class_h_l_k___l_d2410.html#aa80bb5a1e2a2ea590bee7e8a7042f034">More...</a><br /></td></tr>
+<tr class="separator:aa80bb5a1e2a2ea590bee7e8a7042f034"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2e604bd28c2009973d428faf0d2feb2f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="class_h_l_k___l_d2410.html#a8fb3d1023c49f4653edbc155cda9ba8d">LogLevel</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a2e604bd28c2009973d428faf0d2feb2f">logLevelSet</a> () const</td></tr>
+<tr class="memdesc:a2e604bd28c2009973d428faf0d2feb2f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the current log level  <a href="class_h_l_k___l_d2410.html#a2e604bd28c2009973d428faf0d2feb2f">More...</a><br /></td></tr>
+<tr class="separator:a2e604bd28c2009973d428faf0d2feb2f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad8c1b09f450c2861aba89b0b5b76b0b6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#ad8c1b09f450c2861aba89b0b5b76b0b6">setAuxControl</a> (<a class="el" href="class_h_l_k___l_d2410.html#a23db76cf785e66fd89bc4575f7321abf">LightControl</a> mode, uint8_t threshold=0x80, <a class="el" href="class_h_l_k___l_d2410.html#af58127f547921484af09c95cc09925dc">OutDefault</a> outDefault=<a class="el" href="class_h_l_k___l_d2410.html#af58127f547921484af09c95cc09925dca737dd5e5febcd391a16614addd870de4">OUT_DEFAULT_LOW</a>)</td></tr>
+<tr class="memdesc:ad8c1b09f450c2861aba89b0b5b76b0b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the light-assisted control of the OUT pin (LD2410B, command 0x00AD)  <a href="class_h_l_k___l_d2410.html#ad8c1b09f450c2861aba89b0b5b76b0b6">More...</a><br /></td></tr>
+<tr class="separator:ad8c1b09f450c2861aba89b0b5b76b0b6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a27473b0fa08a4677f7f6c73f3e6a5874"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a27473b0fa08a4677f7f6c73f3e6a5874">reqAuxControl</a> (<a class="el" href="struct_h_l_k___l_d2410_1_1_aux_control.html">AuxControl</a> &amp;aux)</td></tr>
+<tr class="memdesc:a27473b0fa08a4677f7f6c73f3e6a5874"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the light-assisted control of the OUT pin (LD2410B, command 0x00AE)  <a href="class_h_l_k___l_d2410.html#a27473b0fa08a4677f7f6c73f3e6a5874">More...</a><br /></td></tr>
+<tr class="separator:a27473b0fa08a4677f7f6c73f3e6a5874"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2e9b94175a9b441822529f36f3bf8da8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a2e9b94175a9b441822529f36f3bf8da8">setBluetooth</a> (<a class="el" href="class_h_l_k___l_d2410.html#a865f74f467a85eae9bb948373328115c">BluetoothMode</a> state)</td></tr>
 <tr class="memdesc:a2e9b94175a9b441822529f36f3bf8da8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Turns Bluetooth ON / OFF  <a href="class_h_l_k___l_d2410.html#a2e9b94175a9b441822529f36f3bf8da8">More...</a><br /></td></tr>
 <tr class="separator:a2e9b94175a9b441822529f36f3bf8da8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a649b3c491126c2137523c720a5cdb9d2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a649b3c491126c2137523c720a5cdb9d2">setBluetoothPassword</a> (const char *password)</td></tr>
+<tr class="memdesc:a649b3c491126c2137523c720a5cdb9d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the Bluetooth password (command 0x00A9)  <a href="class_h_l_k___l_d2410.html#a649b3c491126c2137523c720a5cdb9d2">More...</a><br /></td></tr>
+<tr class="separator:a649b3c491126c2137523c720a5cdb9d2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7c206eb35c019c1173631e74a17f2c1e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a7c206eb35c019c1173631e74a17f2c1e">startAutoThreshold</a> (uint16_t seconds=10)</td></tr>
+<tr class="memdesc:a7c206eb35c019c1173631e74a17f2c1e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Starts the automatic threshold calibration (command 0x000B, firmware &gt;= 2.44) - UNTESTED on a real module  <a href="class_h_l_k___l_d2410.html#a7c206eb35c019c1173631e74a17f2c1e">More...</a><br /></td></tr>
+<tr class="separator:a7c206eb35c019c1173631e74a17f2c1e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a552eb827e2acb54e2c735fce1cbd2a14"><td class="memItemLeft" align="right" valign="top"><a class="el" href="class_h_l_k___l_d2410.html#ae1921cf361b7cd7c013b0f69185d3528">AutoThresholdStatus</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a552eb827e2acb54e2c735fce1cbd2a14">reqAutoThresholdStatus</a> ()</td></tr>
+<tr class="memdesc:a552eb827e2acb54e2c735fce1cbd2a14"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the state of the automatic threshold calibration (command 0x001B, firmware &gt;= 2.44) - UNTESTED on a real module  <a href="class_h_l_k___l_d2410.html#a552eb827e2acb54e2c735fce1cbd2a14">More...</a><br /></td></tr>
+<tr class="separator:a552eb827e2acb54e2c735fce1cbd2a14"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a450633052577375e725fd5b9482f977f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="struct_h_l_k___l_d2410_1_1_m_a_caddress.html">MACaddress</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a450633052577375e725fd5b9482f977f">reqMacAddress</a> ()</td></tr>
 <tr class="memdesc:a450633052577375e725fd5b9482f977f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the Bluetooth MAC address of the radar sensor  <a href="class_h_l_k___l_d2410.html#a450633052577375e725fd5b9482f977f">More...</a><br /></td></tr>
 <tr class="separator:a450633052577375e725fd5b9482f977f"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -272,16 +376,25 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a370a22be075595ca1912abfab0c672f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the data coming from the radar sensor  <a href="class_h_l_k___l_d2410.html#a370a22be075595ca1912abfab0c672f0">More...</a><br /></td></tr>
 <tr class="separator:a370a22be075595ca1912abfab0c672f0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa74a35819c158af0383d865c389f93dc"><td class="memItemLeft" align="right" valign="top">unsigned long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#aa74a35819c158af0383d865c389f93dc">frameStartMillis</a> (bool frame=true) const</td></tr>
-<tr class="memdesc:aa74a35819c158af0383d865c389f93dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the timstamp (millis) of the current/last frame  <a href="class_h_l_k___l_d2410.html#aa74a35819c158af0383d865c389f93dc">More...</a><br /></td></tr>
+<tr class="memdesc:aa74a35819c158af0383d865c389f93dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the timestamp (millis) of the current/last frame  <a href="class_h_l_k___l_d2410.html#aa74a35819c158af0383d865c389f93dc">More...</a><br /></td></tr>
 <tr class="separator:aa74a35819c158af0383d865c389f93dc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af7bcaa93faea50c96b32e0472bd92dfb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="class_h_l_k___l_d2410.html#aaee79e6cd6622844897f6fca82a07ccd">FrameType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#af7bcaa93faea50c96b32e0472bd92dfb">frameType</a> (bool frame=<a class="el" href="class_h_l_k___l_d2410.html#a8a3f9237be4cf5dc2fd5fda0ce0162e6a2ff4f2527240f3db1d12dd55841f6b5f">HLK_LD2410::LAST_FRAME</a>) const</td></tr>
 <tr class="memdesc:af7bcaa93faea50c96b32e0472bd92dfb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the type of the current/last frame  <a href="class_h_l_k___l_d2410.html#af7bcaa93faea50c96b32e0472bd92dfb">More...</a><br /></td></tr>
 <tr class="separator:af7bcaa93faea50c96b32e0472bd92dfb"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a1224e909d676a72f71ff96f0e2c6ebf0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a1224e909d676a72f71ff96f0e2c6ebf0">enableConfigMode</a> ()</td></tr>
-<tr class="memdesc:a1224e909d676a72f71ff96f0e2c6ebf0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enter the configuration mode of the radar sesnsor  <a href="class_h_l_k___l_d2410.html#a1224e909d676a72f71ff96f0e2c6ebf0">More...</a><br /></td></tr>
-<tr class="separator:a1224e909d676a72f71ff96f0e2c6ebf0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aaa66d8217e0192c7ceddc153fb452711"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#aaa66d8217e0192c7ceddc153fb452711">hasTargetData</a> () const</td></tr>
+<tr class="memdesc:aaa66d8217e0192c7ceddc153fb452711"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is target data available (the last received frame is a basic or an engineering data frame)  <a href="class_h_l_k___l_d2410.html#aaa66d8217e0192c7ceddc153fb452711">More...</a><br /></td></tr>
+<tr class="separator:aaa66d8217e0192c7ceddc153fb452711"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a86aa3587d2a2c09b7f12c5bb5c5b96e5"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a86aa3587d2a2c09b7f12c5bb5c5b96e5">hasEngineeringData</a> () const</td></tr>
+<tr class="memdesc:a86aa3587d2a2c09b7f12c5bb5c5b96e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is engineering data available (the last received frame is an engineering data frame)  <a href="class_h_l_k___l_d2410.html#a86aa3587d2a2c09b7f12c5bb5c5b96e5">More...</a><br /></td></tr>
+<tr class="separator:a86aa3587d2a2c09b7f12c5bb5c5b96e5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a40ccda6635c0a2cf783a621a128282fb"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a40ccda6635c0a2cf783a621a128282fb">enableConfigMode</a> (uint8_t attempts=3)</td></tr>
+<tr class="memdesc:a40ccda6635c0a2cf783a621a128282fb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enter the configuration mode of the radar sensor  <a href="class_h_l_k___l_d2410.html#a40ccda6635c0a2cf783a621a128282fb">More...</a><br /></td></tr>
+<tr class="separator:a40ccda6635c0a2cf783a621a128282fb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9c4e61b1c9d251168c581b7f626e5d65"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a9c4e61b1c9d251168c581b7f626e5d65">protocolVersion</a> () const</td></tr>
+<tr class="memdesc:a9c4e61b1c9d251168c581b7f626e5d65"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the version of the serial protocol that the sensor reported when it last entered the configuration mode  <a href="class_h_l_k___l_d2410.html#a9c4e61b1c9d251168c581b7f626e5d65">More...</a><br /></td></tr>
+<tr class="separator:a9c4e61b1c9d251168c581b7f626e5d65"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0509c89600f0ce7efa40b7e477682dc7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a0509c89600f0ce7efa40b7e477682dc7">disableConfigMode</a> ()</td></tr>
-<tr class="memdesc:a0509c89600f0ce7efa40b7e477682dc7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exit the configuration mode of the radar sesnsor  <a href="class_h_l_k___l_d2410.html#a0509c89600f0ce7efa40b7e477682dc7">More...</a><br /></td></tr>
+<tr class="memdesc:a0509c89600f0ce7efa40b7e477682dc7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exit the configuration mode of the radar sensor  <a href="class_h_l_k___l_d2410.html#a0509c89600f0ce7efa40b7e477682dc7">More...</a><br /></td></tr>
 <tr class="separator:a0509c89600f0ce7efa40b7e477682dc7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aca4b727eaeab92c60888757eca09d00e"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#aca4b727eaeab92c60888757eca09d00e">target</a> () const</td></tr>
 <tr class="memdesc:aca4b727eaeab92c60888757eca09d00e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns data about the targets  <a href="class_h_l_k___l_d2410.html#aca4b727eaeab92c60888757eca09d00e">More...</a><br /></td></tr>
@@ -299,19 +412,19 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a6b980c56adf5563b887c42c8a872279a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the energy of the moving target registered by the radar sensor  <a href="class_h_l_k___l_d2410.html#a6b980c56adf5563b887c42c8a872279a">More...</a><br /></td></tr>
 <tr class="separator:a6b980c56adf5563b887c42c8a872279a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a999bd82463ec349cb887f2d50375a751"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a999bd82463ec349cb887f2d50375a751">stationaryTargetDistance</a> () const</td></tr>
-<tr class="memdesc:a999bd82463ec349cb887f2d50375a751"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the distance to the staionary (sresting) target registered by the radar sensor  <a href="class_h_l_k___l_d2410.html#a999bd82463ec349cb887f2d50375a751">More...</a><br /></td></tr>
+<tr class="memdesc:a999bd82463ec349cb887f2d50375a751"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the distance to the stationary (resting) target registered by the radar sensor  <a href="class_h_l_k___l_d2410.html#a999bd82463ec349cb887f2d50375a751">More...</a><br /></td></tr>
 <tr class="separator:a999bd82463ec349cb887f2d50375a751"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6319fef8aab456f17179a63a37c592fe"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a6319fef8aab456f17179a63a37c592fe">stationaryTargetEnergy</a> () const</td></tr>
-<tr class="memdesc:a6319fef8aab456f17179a63a37c592fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the energy of the staionary (resting) target registered by the radar sensor  <a href="class_h_l_k___l_d2410.html#a6319fef8aab456f17179a63a37c592fe">More...</a><br /></td></tr>
+<tr class="memdesc:a6319fef8aab456f17179a63a37c592fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the energy of the stationary (resting) target registered by the radar sensor  <a href="class_h_l_k___l_d2410.html#a6319fef8aab456f17179a63a37c592fe">More...</a><br /></td></tr>
 <tr class="separator:a6319fef8aab456f17179a63a37c592fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a087f94e3a81e72cda47118c194fcac5d"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a087f94e3a81e72cda47118c194fcac5d">detectionDistance</a> () const</td></tr>
 <tr class="memdesc:a087f94e3a81e72cda47118c194fcac5d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the detection distance reported by the radar sensor  <a href="class_h_l_k___l_d2410.html#a087f94e3a81e72cda47118c194fcac5d">More...</a><br /></td></tr>
 <tr class="separator:a087f94e3a81e72cda47118c194fcac5d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a37094b080e6470fddf524bf3cae30a69"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a37094b080e6470fddf524bf3cae30a69">maxMovingDistanceGates</a> () const</td></tr>
-<tr class="memdesc:a37094b080e6470fddf524bf3cae30a69"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of gates for movement registartion as configured in radar sensor  <a href="class_h_l_k___l_d2410.html#a37094b080e6470fddf524bf3cae30a69">More...</a><br /></td></tr>
+<tr class="memdesc:a37094b080e6470fddf524bf3cae30a69"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the highest gate used for moving targets as configured in the radar sensor (engineering mode only)  <a href="class_h_l_k___l_d2410.html#a37094b080e6470fddf524bf3cae30a69">More...</a><br /></td></tr>
 <tr class="separator:a37094b080e6470fddf524bf3cae30a69"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a463845813b5a70d5aa67272d711149cf"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a463845813b5a70d5aa67272d711149cf">maxStaticDistanceGates</a> () const</td></tr>
-<tr class="memdesc:a463845813b5a70d5aa67272d711149cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of gates for static presence registartion as configured in radar sensor  <a href="class_h_l_k___l_d2410.html#a463845813b5a70d5aa67272d711149cf">More...</a><br /></td></tr>
+<tr class="memdesc:a463845813b5a70d5aa67272d711149cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the highest gate used for stationary targets as configured in the radar sensor (engineering mode only)  <a href="class_h_l_k___l_d2410.html#a463845813b5a70d5aa67272d711149cf">More...</a><br /></td></tr>
 <tr class="separator:a463845813b5a70d5aa67272d711149cf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a14afd41b8e5d73bf16ddfeaff6c6315c"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a14afd41b8e5d73bf16ddfeaff6c6315c">movementEnergyAtDistance</a> (int n) const</td></tr>
 <tr class="memdesc:a14afd41b8e5d73bf16ddfeaff6c6315c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the energy of the moving target at given distance  <a href="class_h_l_k___l_d2410.html#a14afd41b8e5d73bf16ddfeaff6c6315c">More...</a><br /></td></tr>
@@ -319,11 +432,20 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ae91f320df9cede0ce93f01a7f1cc3336"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#ae91f320df9cede0ce93f01a7f1cc3336">restingEnergyAtDistance</a> (int n) const</td></tr>
 <tr class="memdesc:ae91f320df9cede0ce93f01a7f1cc3336"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the energy of the stationary (resting) target at given distance  <a href="class_h_l_k___l_d2410.html#ae91f320df9cede0ce93f01a7f1cc3336">More...</a><br /></td></tr>
 <tr class="separator:ae91f320df9cede0ce93f01a7f1cc3336"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9ed72fb67e44d92ca585cb6839a08e52"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a9ed72fb67e44d92ca585cb6839a08e52">lightLevel</a> () const</td></tr>
+<tr class="memdesc:a9ed72fb67e44d92ca585cb6839a08e52"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the ambient light level measured by the photodiode of the module (LD2410B, engineering mode only)  <a href="class_h_l_k___l_d2410.html#a9ed72fb67e44d92ca585cb6839a08e52">More...</a><br /></td></tr>
+<tr class="separator:a9ed72fb67e44d92ca585cb6839a08e52"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2ff1b2bf112a93b40bc8bd320b5f9ef8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a2ff1b2bf112a93b40bc8bd320b5f9ef8">outPinState</a> () const</td></tr>
+<tr class="memdesc:a2ff1b2bf112a93b40bc8bd320b5f9ef8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the state of the OUT pin as reported by the module (engineering mode only)  <a href="class_h_l_k___l_d2410.html#a2ff1b2bf112a93b40bc8bd320b5f9ef8">More...</a><br /></td></tr>
+<tr class="separator:a2ff1b2bf112a93b40bc8bd320b5f9ef8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae0ab55c305cee513cd8af8801e8bdded"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#ae0ab55c305cee513cd8af8801e8bdded">write</a> (const uint8_t *data, int size)</td></tr>
 <tr class="memdesc:ae0ab55c305cee513cd8af8801e8bdded"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends raw data to the sensor  <a href="class_h_l_k___l_d2410.html#ae0ab55c305cee513cd8af8801e8bdded">More...</a><br /></td></tr>
 <tr class="separator:ae0ab55c305cee513cd8af8801e8bdded"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abc2aa7c15d9dcafb018307f1e5103f8f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#abc2aa7c15d9dcafb018307f1e5103f8f">readAckFrame</a> (<a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348">RadarCommand</a> cmd)</td></tr>
+<tr class="memdesc:abc2aa7c15d9dcafb018307f1e5103f8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Waits for the response from the radar (ACK frame) after issuing a command to the radar  <a href="class_h_l_k___l_d2410.html#abc2aa7c15d9dcafb018307f1e5103f8f">More...</a><br /></td></tr>
+<tr class="separator:abc2aa7c15d9dcafb018307f1e5103f8f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a28933a4ff5049a22b138780f3ee78d4d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a28933a4ff5049a22b138780f3ee78d4d">readAckFrame</a> ()</td></tr>
-<tr class="memdesc:a28933a4ff5049a22b138780f3ee78d4d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Waits for the response from the radar (ACK frame) after issuing a command to the radar  <a href="class_h_l_k___l_d2410.html#a28933a4ff5049a22b138780f3ee78d4d">More...</a><br /></td></tr>
+<tr class="memdesc:a28933a4ff5049a22b138780f3ee78d4d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Waits for any ACK frame from the radar (see readAckFrame(cmd), which should be preferred)  <a href="class_h_l_k___l_d2410.html#a28933a4ff5049a22b138780f3ee78d4d">More...</a><br /></td></tr>
 <tr class="separator:a28933a4ff5049a22b138780f3ee78d4d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a50bd8ef7d205204fc921ae27525d3784"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a50bd8ef7d205204fc921ae27525d3784">sendCommand</a> (<a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348">RadarCommand</a> command)</td></tr>
 <tr class="memdesc:a50bd8ef7d205204fc921ae27525d3784"><td class="mdescLeft">&#160;</td><td class="mdescRight">Issues a command to the radar  <a href="class_h_l_k___l_d2410.html#a50bd8ef7d205204fc921ae27525d3784">More...</a><br /></td></tr>
@@ -332,25 +454,80 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a2a37c7b920a26e3124f03235c80955db"><td class="mdescLeft">&#160;</td><td class="mdescRight">Issues a command with parameter to the radar  <a href="class_h_l_k___l_d2410.html#a2a37c7b920a26e3124f03235c80955db">More...</a><br /></td></tr>
 <tr class="separator:a2a37c7b920a26e3124f03235c80955db"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0ad13fd2e596227a347ef5d6b3b7420d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a0ad13fd2e596227a347ef5d6b3b7420d">commandAccknowledged</a> (<a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348">RadarCommand</a> command, bool AckFrameReceived, bool remainInConfig)</td></tr>
-<tr class="memdesc:a0ad13fd2e596227a347ef5d6b3b7420d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Waits for an accknoledgement for an issued command  <a href="class_h_l_k___l_d2410.html#a0ad13fd2e596227a347ef5d6b3b7420d">More...</a><br /></td></tr>
+<tr class="memdesc:a0ad13fd2e596227a347ef5d6b3b7420d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks the received ACK frame and ends the configuration mode if requested  <a href="class_h_l_k___l_d2410.html#a0ad13fd2e596227a347ef5d6b3b7420d">More...</a><br /></td></tr>
 <tr class="separator:a0ad13fd2e596227a347ef5d6b3b7420d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8ef01110a281a33dfc628956391785c1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a8ef01110a281a33dfc628956391785c1">setParameters</a> (<a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348">RadarCommand</a> command, uint32_t par0, uint32_t par1, uint32_t par2)</td></tr>
 <tr class="memdesc:a8ef01110a281a33dfc628956391785c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Setting the parameters of the radar sensor  <a href="class_h_l_k___l_d2410.html#a8ef01110a281a33dfc628956391785c1">More...</a><br /></td></tr>
 <tr class="separator:a8ef01110a281a33dfc628956391785c1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a57ae1a96d5dbf6453200fc8072701115"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a57ae1a96d5dbf6453200fc8072701115">_dumpLastFrame</a> (String label=&quot;&quot;, Stream &amp;dumpStream=Serial) const</td></tr>
-<tr class="memdesc:a57ae1a96d5dbf6453200fc8072701115"><td class="mdescLeft">&#160;</td><td class="mdescRight">DEBUGGING: Dumps the butes of the last complitely received frame  <a href="class_h_l_k___l_d2410.html#a57ae1a96d5dbf6453200fc8072701115">More...</a><br /></td></tr>
-<tr class="separator:a57ae1a96d5dbf6453200fc8072701115"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8854e28501a8477b08de801b38248006"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a8854e28501a8477b08de801b38248006">_dumpCurrentFrame</a> (String label=&quot;&quot;, Stream &amp;dumpStream=Serial) const</td></tr>
-<tr class="memdesc:a8854e28501a8477b08de801b38248006"><td class="mdescLeft">&#160;</td><td class="mdescRight">DEBUGGING: Dumps the butes of the last current (ongoing) frame  <a href="class_h_l_k___l_d2410.html#a8854e28501a8477b08de801b38248006">More...</a><br /></td></tr>
-<tr class="separator:a8854e28501a8477b08de801b38248006"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a900269870164c4772ea58df3a59e6fb1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a900269870164c4772ea58df3a59e6fb1">_dumpLastFrame</a> (const char *label=&quot;&quot;, Print &amp;dumpStream=<a class="el" href="_h_l_k___l_d2410_8h.html#ab5600184c24ab94c7fceffcdfe801741">HLK_LD2410_DEBUG_STREAM</a>) const</td></tr>
+<tr class="memdesc:a900269870164c4772ea58df3a59e6fb1"><td class="mdescLeft">&#160;</td><td class="mdescRight">DEBUGGING: Dumps the bytes of the last completely received frame  <a href="class_h_l_k___l_d2410.html#a900269870164c4772ea58df3a59e6fb1">More...</a><br /></td></tr>
+<tr class="separator:a900269870164c4772ea58df3a59e6fb1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a545e06437bbbcb5d26a543b2641f5634"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a545e06437bbbcb5d26a543b2641f5634">_dumpLastFrame</a> (const String &amp;label, Print &amp;dumpStream=<a class="el" href="_h_l_k___l_d2410_8h.html#ab5600184c24ab94c7fceffcdfe801741">HLK_LD2410_DEBUG_STREAM</a>) const</td></tr>
+<tr class="memdesc:a545e06437bbbcb5d26a543b2641f5634"><td class="mdescLeft">&#160;</td><td class="mdescRight">DEBUGGING: <a class="el" href="class_h_l_k___l_d2410.html#a900269870164c4772ea58df3a59e6fb1" title="DEBUGGING: Dumps the bytes of the last completely received frame">_dumpLastFrame()</a> for a String label  <a href="class_h_l_k___l_d2410.html#a545e06437bbbcb5d26a543b2641f5634">More...</a><br /></td></tr>
+<tr class="separator:a545e06437bbbcb5d26a543b2641f5634"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2065a33256ae3bf5110a55c6634ae75a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a2065a33256ae3bf5110a55c6634ae75a">_dumpCurrentFrame</a> (const char *label=&quot;&quot;, Print &amp;dumpStream=<a class="el" href="_h_l_k___l_d2410_8h.html#ab5600184c24ab94c7fceffcdfe801741">HLK_LD2410_DEBUG_STREAM</a>) const</td></tr>
+<tr class="memdesc:a2065a33256ae3bf5110a55c6634ae75a"><td class="mdescLeft">&#160;</td><td class="mdescRight">DEBUGGING: Dumps the bytes of the current (ongoing) frame  <a href="class_h_l_k___l_d2410.html#a2065a33256ae3bf5110a55c6634ae75a">More...</a><br /></td></tr>
+<tr class="separator:a2065a33256ae3bf5110a55c6634ae75a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae4d139f9b8cf89791e912486da2a4f07"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#ae4d139f9b8cf89791e912486da2a4f07">_dumpCurrentFrame</a> (const String &amp;label, Print &amp;dumpStream=<a class="el" href="_h_l_k___l_d2410_8h.html#ab5600184c24ab94c7fceffcdfe801741">HLK_LD2410_DEBUG_STREAM</a>) const</td></tr>
+<tr class="memdesc:ae4d139f9b8cf89791e912486da2a4f07"><td class="mdescLeft">&#160;</td><td class="mdescRight">DEBUGGING: <a class="el" href="class_h_l_k___l_d2410.html#a2065a33256ae3bf5110a55c6634ae75a" title="DEBUGGING: Dumps the bytes of the current (ongoing) frame">_dumpCurrentFrame()</a> for a String label  <a href="class_h_l_k___l_d2410.html#ae4d139f9b8cf89791e912486da2a4f07">More...</a><br /></td></tr>
+<tr class="separator:ae4d139f9b8cf89791e912486da2a4f07"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a27b55aaa0520aa621cb8db090ccebc79"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a27b55aaa0520aa621cb8db090ccebc79">_dumpFrame</a> (const uint8_t *buff, int len, String pre=&quot;&quot;, String post=&quot;&quot;, Stream &amp;dumpStream=Serial)</td></tr>
-<tr class="memdesc:a27b55aaa0520aa621cb8db090ccebc79"><td class="mdescLeft">&#160;</td><td class="mdescRight">DEBUGGING: Dumps a buffer as a frame  <a href="class_h_l_k___l_d2410.html#a27b55aaa0520aa621cb8db090ccebc79">More...</a><br /></td></tr>
-<tr class="separator:a27b55aaa0520aa621cb8db090ccebc79"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3b510c2bd3cac831bcbd0a67f62c304b"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a3b510c2bd3cac831bcbd0a67f62c304b">_dumpFrame</a> (const uint8_t *buff, int len, const char *pre=&quot;&quot;, const char *post=&quot;&quot;, Print &amp;dumpStream=<a class="el" href="_h_l_k___l_d2410_8h.html#ab5600184c24ab94c7fceffcdfe801741">HLK_LD2410_DEBUG_STREAM</a>)</td></tr>
+<tr class="memdesc:a3b510c2bd3cac831bcbd0a67f62c304b"><td class="mdescLeft">&#160;</td><td class="mdescRight">DEBUGGING: Dumps a buffer as a frame  <a href="class_h_l_k___l_d2410.html#a3b510c2bd3cac831bcbd0a67f62c304b">More...</a><br /></td></tr>
+<tr class="separator:a3b510c2bd3cac831bcbd0a67f62c304b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a58c3a05d1881bf59daa6552a9012366c"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a58c3a05d1881bf59daa6552a9012366c">_dumpFrame</a> (const uint8_t *buff, int len, const String &amp;pre, const String &amp;post, Print &amp;dumpStream=<a class="el" href="_h_l_k___l_d2410_8h.html#ab5600184c24ab94c7fceffcdfe801741">HLK_LD2410_DEBUG_STREAM</a>)</td></tr>
+<tr class="memdesc:a58c3a05d1881bf59daa6552a9012366c"><td class="mdescLeft">&#160;</td><td class="mdescRight">DEBUGGING: <a class="el" href="class_h_l_k___l_d2410.html#a3b510c2bd3cac831bcbd0a67f62c304b" title="DEBUGGING: Dumps a buffer as a frame">_dumpFrame()</a> for String labels  <a href="class_h_l_k___l_d2410.html#a58c3a05d1881bf59daa6552a9012366c">More...</a><br /></td></tr>
+<tr class="separator:a58c3a05d1881bf59daa6552a9012366c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:ae3c82d588d233a20196d775c06cd4aa8"><td class="memItemLeft" align="right" valign="top">static constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#ae3c82d588d233a20196d775c06cd4aa8">DAT_HEAD</a> [4] = { 0xF4, 0xF3, 0xF2, 0xF1 }</td></tr>
+<tr class="memdesc:ae3c82d588d233a20196d775c06cd4aa8"><td class="mdescLeft">&#160;</td><td class="mdescRight">data frame header  <a href="class_h_l_k___l_d2410.html#ae3c82d588d233a20196d775c06cd4aa8">More...</a><br /></td></tr>
+<tr class="separator:ae3c82d588d233a20196d775c06cd4aa8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a10fe0fe0ea3b2f3a2a6ecfb6434e8613"><td class="memItemLeft" align="right" valign="top">static constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a10fe0fe0ea3b2f3a2a6ecfb6434e8613">DAT_FOOT</a> [4] = { 0xF8, 0xF7, 0xF6, 0xF5 }</td></tr>
+<tr class="memdesc:a10fe0fe0ea3b2f3a2a6ecfb6434e8613"><td class="mdescLeft">&#160;</td><td class="mdescRight">data frame footer  <a href="class_h_l_k___l_d2410.html#a10fe0fe0ea3b2f3a2a6ecfb6434e8613">More...</a><br /></td></tr>
+<tr class="separator:a10fe0fe0ea3b2f3a2a6ecfb6434e8613"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a03a5658f3d1c71305c3a0bb2c0422285"><td class="memItemLeft" align="right" valign="top">static constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a03a5658f3d1c71305c3a0bb2c0422285">ACK_HEAD</a> [4] = { 0xFD, 0xFC, 0xFB, 0xFA }</td></tr>
+<tr class="memdesc:a03a5658f3d1c71305c3a0bb2c0422285"><td class="mdescLeft">&#160;</td><td class="mdescRight">command and ACK frame header  <a href="class_h_l_k___l_d2410.html#a03a5658f3d1c71305c3a0bb2c0422285">More...</a><br /></td></tr>
+<tr class="separator:a03a5658f3d1c71305c3a0bb2c0422285"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acfc74ba6c59c4b1442630c4ea909dc48"><td class="memItemLeft" align="right" valign="top">static constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#acfc74ba6c59c4b1442630c4ea909dc48">ACK_FOOT</a> [4] = { 0x04, 0x03, 0x02, 0x01 }</td></tr>
+<tr class="memdesc:acfc74ba6c59c4b1442630c4ea909dc48"><td class="mdescLeft">&#160;</td><td class="mdescRight">command and ACK frame footer  <a href="class_h_l_k___l_d2410.html#acfc74ba6c59c4b1442630c4ea909dc48">More...</a><br /></td></tr>
+<tr class="separator:acfc74ba6c59c4b1442630c4ea909dc48"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8e374651f088a37c8ebd77b4def23ad6"><td class="memItemLeft" align="right" valign="top">static const int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a8e374651f088a37c8ebd77b4def23ad6">GATES</a> = sizeof(<a class="el" href="struct_h_l_k___l_d2410_1_1_engineering_frame.html#a6d243e72632e17180dd95876d0541573">EngineeringFrame::movementDistanceEnergy</a>)</td></tr>
+<tr class="memdesc:a8e374651f088a37c8ebd77b4def23ad6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of distance gates reported in engineering mode (gates 0..8)  <a href="class_h_l_k___l_d2410.html#a8e374651f088a37c8ebd77b4def23ad6">More...</a><br /></td></tr>
+<tr class="separator:a8e374651f088a37c8ebd77b4def23ad6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Member Enumeration Documentation</h2>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><p >The radar sensor, connected to a UART. One object per sensor, see <a class="el" href="class_h_l_k___l_d2410.html#a9d3d32062d49f4e7f319e4c0c37f65d4" title="Initialize the radar sensor and associate it to UART">begin()</a> and <a class="el" href="class_h_l_k___l_d2410.html#a370a22be075595ca1912abfab0c672f0" title="Reads the data coming from the radar sensor">read()</a> </p>
+</div><h2 class="groupheader">Member Enumeration Documentation</h2>
+<a id="ae1921cf361b7cd7c013b0f69185d3528" name="ae1921cf361b7cd7c013b0f69185d3528"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae1921cf361b7cd7c013b0f69185d3528">&#9670;&nbsp;</a></span>AutoThresholdStatus</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="class_h_l_k___l_d2410.html#ae1921cf361b7cd7c013b0f69185d3528">HLK_LD2410::AutoThresholdStatus</a> : uint16_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>State of the automatic threshold calibration (see <a class="el" href="class_h_l_k___l_d2410.html#a552eb827e2acb54e2c735fce1cbd2a14" title="Returns the state of the automatic threshold calibration (command 0x001B, firmware &gt;= 2....">reqAutoThresholdStatus()</a>) - UNTESTED </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ae1921cf361b7cd7c013b0f69185d3528abcb192e3e1ff25024a5e4ec9d523cf5e" name="ae1921cf361b7cd7c013b0f69185d3528abcb192e3e1ff25024a5e4ec9d523cf5e"></a>AUTO_THRESHOLD_NOT_RUN&#160;</td><td class="fielddoc"><p >not started since power-on </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ae1921cf361b7cd7c013b0f69185d3528a834448b44f516a1210c3c5b223b2ba22" name="ae1921cf361b7cd7c013b0f69185d3528a834448b44f516a1210c3c5b223b2ba22"></a>AUTO_THRESHOLD_RUNNING&#160;</td><td class="fielddoc"><p >measuring the background - keep the area empty </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ae1921cf361b7cd7c013b0f69185d3528ada31e8f8c20496dd5e097a545b94dd06" name="ae1921cf361b7cd7c013b0f69185d3528ada31e8f8c20496dd5e097a545b94dd06"></a>AUTO_THRESHOLD_DONE&#160;</td><td class="fielddoc"><p >finished, the new thresholds are in use </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ae1921cf361b7cd7c013b0f69185d3528a9b868a1f55b8826ed4413d92ee569167" name="ae1921cf361b7cd7c013b0f69185d3528a9b868a1f55b8826ed4413d92ee569167"></a>AUTO_THRESHOLD_ERROR&#160;</td><td class="fielddoc"><p >the query failed (no ACK, or the firmware does not support it) </p>
+</td></tr>
+</table>
+
+</div>
+</div>
 <a id="a97c47dceab1353e79f23a1fd7ff1bec0" name="a97c47dceab1353e79f23a1fd7ff1bec0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a97c47dceab1353e79f23a1fd7ff1bec0">&#9670;&nbsp;</a></span>BaudRate</h2>
 
@@ -371,7 +548,8 @@ Static Public Member Functions</h2></td></tr>
 <tr><td class="fieldname"><a id="a97c47dceab1353e79f23a1fd7ff1bec0a17fd54224c3bcc6da53969b76346d3a8" name="a97c47dceab1353e79f23a1fd7ff1bec0a17fd54224c3bcc6da53969b76346d3a8"></a>BAUD_57600&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a97c47dceab1353e79f23a1fd7ff1bec0a5945561dd524522b819e5de12cfda7d2" name="a97c47dceab1353e79f23a1fd7ff1bec0a5945561dd524522b819e5de12cfda7d2"></a>BAUD_115200&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a97c47dceab1353e79f23a1fd7ff1bec0abbd13d58a88217a8fed5766cc757bfcc" name="a97c47dceab1353e79f23a1fd7ff1bec0abbd13d58a88217a8fed5766cc757bfcc"></a>BAUD_230400&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a97c47dceab1353e79f23a1fd7ff1bec0a67c241343fd57fca23f30456c18a02bb" name="a97c47dceab1353e79f23a1fd7ff1bec0a67c241343fd57fca23f30456c18a02bb"></a>BAUD_256000&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a97c47dceab1353e79f23a1fd7ff1bec0a67c241343fd57fca23f30456c18a02bb" name="a97c47dceab1353e79f23a1fd7ff1bec0a67c241343fd57fca23f30456c18a02bb"></a>BAUD_256000&#160;</td><td class="fielddoc"><p >radar's default baud rate </p>
+</td></tr>
 <tr><td class="fieldname"><a id="a97c47dceab1353e79f23a1fd7ff1bec0acbb29c4d1aceee46de5e32cfeffb7d8b" name="a97c47dceab1353e79f23a1fd7ff1bec0acbb29c4d1aceee46de5e32cfeffb7d8b"></a>BAUD_460800&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
@@ -388,9 +566,12 @@ Static Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Bluetooth on / off for <a class="el" href="class_h_l_k___l_d2410.html#a2e9b94175a9b441822529f36f3bf8da8" title="Turns Bluetooth ON / OFF">setBluetooth()</a> </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a865f74f467a85eae9bb948373328115ca924d42517495011820d562094f08b385" name="a865f74f467a85eae9bb948373328115ca924d42517495011820d562094f08b385"></a>BluetoothOff&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a865f74f467a85eae9bb948373328115ca3b724e5ea765bebf7c19d3a9c6971e5f" name="a865f74f467a85eae9bb948373328115ca3b724e5ea765bebf7c19d3a9c6971e5f"></a>BluetoothOn&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a865f74f467a85eae9bb948373328115ca3b724e5ea765bebf7c19d3a9c6971e5f" name="a865f74f467a85eae9bb948373328115ca3b724e5ea765bebf7c19d3a9c6971e5f"></a>BluetoothOn&#160;</td><td class="fielddoc"><p >as in the datasheet example bytes "01 00" - the datasheet text says 0x0100, the example is right </p>
+</td></tr>
 </table>
 
 </div>
@@ -406,10 +587,15 @@ Static Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Distance resolution (size of one distance gate) - DR_ERROR is returned by <a class="el" href="class_h_l_k___l_d2410.html#a8efd45d472265817b56056aa474eca81" title="Returns the distance resolution of the radar sensor">reqDistanceResolution()</a> if reading failed </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a6eb62dc23e8755c7e99b4a45b3d054d8af7e1c25d035bfa891eec80f80065b957" name="a6eb62dc23e8755c7e99b4a45b3d054d8af7e1c25d035bfa891eec80f80065b957"></a>DR_0_75&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a6eb62dc23e8755c7e99b4a45b3d054d8af8177c7160508ffc33a83d99bfc29e42" name="a6eb62dc23e8755c7e99b4a45b3d054d8af8177c7160508ffc33a83d99bfc29e42"></a>DR_0_2&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a6eb62dc23e8755c7e99b4a45b3d054d8a0b168c92284db79906305dc152c6a8b0" name="a6eb62dc23e8755c7e99b4a45b3d054d8a0b168c92284db79906305dc152c6a8b0"></a>DR_ERROR&#160;</td><td class="fielddoc"></td></tr>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a6eb62dc23e8755c7e99b4a45b3d054d8af7e1c25d035bfa891eec80f80065b957" name="a6eb62dc23e8755c7e99b4a45b3d054d8af7e1c25d035bfa891eec80f80065b957"></a>DR_0_75&#160;</td><td class="fielddoc"><p >0.75 m per gate (factory default) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a6eb62dc23e8755c7e99b4a45b3d054d8af8177c7160508ffc33a83d99bfc29e42" name="a6eb62dc23e8755c7e99b4a45b3d054d8af8177c7160508ffc33a83d99bfc29e42"></a>DR_0_2&#160;</td><td class="fielddoc"><p >0.2 m per gate </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a6eb62dc23e8755c7e99b4a45b3d054d8a0b168c92284db79906305dc152c6a8b0" name="a6eb62dc23e8755c7e99b4a45b3d054d8a0b168c92284db79906305dc152c6a8b0"></a>DR_ERROR&#160;</td><td class="fielddoc"><p >reading failed </p>
+</td></tr>
 </table>
 
 </div>
@@ -425,9 +611,13 @@ Static Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Frame selector for <a class="el" href="class_h_l_k___l_d2410.html#af7bcaa93faea50c96b32e0472bd92dfb" title="Returns the type of the current/last frame">frameType()</a> and <a class="el" href="class_h_l_k___l_d2410.html#aa74a35819c158af0383d865c389f93dc" title="Returns the timestamp (millis) of the current/last frame">frameStartMillis()</a>: the frame being received or the last completely received one </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a8a3f9237be4cf5dc2fd5fda0ce0162e6aebc5cbc7d415765588ace67e0631ac49" name="a8a3f9237be4cf5dc2fd5fda0ce0162e6aebc5cbc7d415765588ace67e0631ac49"></a>CURRENT_FRAME&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a8a3f9237be4cf5dc2fd5fda0ce0162e6a2ff4f2527240f3db1d12dd55841f6b5f" name="a8a3f9237be4cf5dc2fd5fda0ce0162e6a2ff4f2527240f3db1d12dd55841f6b5f"></a>LAST_FRAME&#160;</td><td class="fielddoc"></td></tr>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a8a3f9237be4cf5dc2fd5fda0ce0162e6aebc5cbc7d415765588ace67e0631ac49" name="a8a3f9237be4cf5dc2fd5fda0ce0162e6aebc5cbc7d415765588ace67e0631ac49"></a>CURRENT_FRAME&#160;</td><td class="fielddoc"><p >the frame being received </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a8a3f9237be4cf5dc2fd5fda0ce0162e6a2ff4f2527240f3db1d12dd55841f6b5f" name="a8a3f9237be4cf5dc2fd5fda0ce0162e6a2ff4f2527240f3db1d12dd55841f6b5f"></a>LAST_FRAME&#160;</td><td class="fielddoc"><p >the last completely received frame </p>
+</td></tr>
 </table>
 
 </div>
@@ -443,6 +633,8 @@ Static Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Frame header and trailer words (the 4 marker bytes read as a little endian uint32_t) </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="adcc46cb9a54c79404a3e49d0f233454cab834ac0b7c3c664584e94927f63dd563" name="adcc46cb9a54c79404a3e49d0f233454cab834ac0b7c3c664584e94927f63dd563"></a>CMD_FRAME_HEADER&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="adcc46cb9a54c79404a3e49d0f233454ca6187a6adc9f4627d9e940d7aeacd4c5f" name="adcc46cb9a54c79404a3e49d0f233454ca6187a6adc9f4627d9e940d7aeacd4c5f"></a>CMD_FRAME_TRAILER&#160;</td><td class="fielddoc"></td></tr>
@@ -465,6 +657,8 @@ Static Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>First byte of the frame header - a frame can start only with one of these </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a4699629323289c0d6cb8a979b73394b3a6838b6b5354ece1053fec0e589307f1e" name="a4699629323289c0d6cb8a979b73394b3a6838b6b5354ece1053fec0e589307f1e"></a>ACK_FRAME_HEAD_BYTE&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a4699629323289c0d6cb8a979b73394b3a28e78ce80c767817debedce957674d59" name="a4699629323289c0d6cb8a979b73394b3a28e78ce80c767817debedce957674d59"></a>DAT_FRAME_HEAD_BYTE&#160;</td><td class="fielddoc"></td></tr>
@@ -483,13 +677,21 @@ Static Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Type of a received frame (see <a class="el" href="class_h_l_k___l_d2410.html#af7bcaa93faea50c96b32e0472bd92dfb" title="Returns the type of the current/last frame">frameType()</a>) </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="aaee79e6cd6622844897f6fca82a07ccdade424273fb956b7dac8e3eea08b61eaf" name="aaee79e6cd6622844897f6fca82a07ccdade424273fb956b7dac8e3eea08b61eaf"></a>UNIDENTIFIED_FRAME&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="aaee79e6cd6622844897f6fca82a07ccdad058e8f8bbe2e139bb6f4d1d76462982" name="aaee79e6cd6622844897f6fca82a07ccdad058e8f8bbe2e139bb6f4d1d76462982"></a>ENGINEERING_DATA&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="aaee79e6cd6622844897f6fca82a07ccda230d7a984488af63187ff66d25b4875c" name="aaee79e6cd6622844897f6fca82a07ccda230d7a984488af63187ff66d25b4875c"></a>BASIC_DATA&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="aaee79e6cd6622844897f6fca82a07ccda253f7d5dd85e2997601ac4e6b4a1c23d" name="aaee79e6cd6622844897f6fca82a07ccda253f7d5dd85e2997601ac4e6b4a1c23d"></a>UNKNOWN_DATA_FORMAT&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="aaee79e6cd6622844897f6fca82a07ccda005d46af089b64065edee2096b3fe88a" name="aaee79e6cd6622844897f6fca82a07ccda005d46af089b64065edee2096b3fe88a"></a>ACK_FRAME&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="aaee79e6cd6622844897f6fca82a07ccdab1fd4fd25aed841bf29dd8c237891f36" name="aaee79e6cd6622844897f6fca82a07ccdab1fd4fd25aed841bf29dd8c237891f36"></a>UNKNOWN_FRAME&#160;</td><td class="fielddoc"></td></tr>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="aaee79e6cd6622844897f6fca82a07ccdade424273fb956b7dac8e3eea08b61eaf" name="aaee79e6cd6622844897f6fca82a07ccdade424273fb956b7dac8e3eea08b61eaf"></a>UNIDENTIFIED_FRAME&#160;</td><td class="fielddoc"><p >the frame being received is too short to tell its type </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aaee79e6cd6622844897f6fca82a07ccdad058e8f8bbe2e139bb6f4d1d76462982" name="aaee79e6cd6622844897f6fca82a07ccdad058e8f8bbe2e139bb6f4d1d76462982"></a>ENGINEERING_DATA&#160;</td><td class="fielddoc"><p >target data and the energy per gate, light level, OUT state </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aaee79e6cd6622844897f6fca82a07ccda230d7a984488af63187ff66d25b4875c" name="aaee79e6cd6622844897f6fca82a07ccda230d7a984488af63187ff66d25b4875c"></a>BASIC_DATA&#160;</td><td class="fielddoc"><p >target data only </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aaee79e6cd6622844897f6fca82a07ccda253f7d5dd85e2997601ac4e6b4a1c23d" name="aaee79e6cd6622844897f6fca82a07ccda253f7d5dd85e2997601ac4e6b4a1c23d"></a>UNKNOWN_DATA_FORMAT&#160;</td><td class="fielddoc"><p >not used </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aaee79e6cd6622844897f6fca82a07ccda005d46af089b64065edee2096b3fe88a" name="aaee79e6cd6622844897f6fca82a07ccda005d46af089b64065edee2096b3fe88a"></a>ACK_FRAME&#160;</td><td class="fielddoc"><p >answer to a command </p>
+</td></tr>
+<tr><td class="fieldname"><a id="aaee79e6cd6622844897f6fca82a07ccdab1fd4fd25aed841bf29dd8c237891f36" name="aaee79e6cd6622844897f6fca82a07ccdab1fd4fd25aed841bf29dd8c237891f36"></a>UNKNOWN_FRAME&#160;</td><td class="fielddoc"><p >no valid frame (also before the first one is received) </p>
+</td></tr>
 </table>
 
 </div>
@@ -505,6 +707,8 @@ Static Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Distance gate selector for <a class="el" href="class_h_l_k___l_d2410.html#a5983b45e6cd2c4377d69b8eecb071e92" title="Sets the sensitivity of the radar sensor for a specified gate (distance)">setSensitivity()</a> - GATE_ALL sets the same sensitivity for all gates </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="abbd920a39b4a92860a1e3e015969b813a5942f8ae9c97f6e17d8bdd6db2ba87e0" name="abbd920a39b4a92860a1e3e015969b813a5942f8ae9c97f6e17d8bdd6db2ba87e0"></a>GATE_0&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="abbd920a39b4a92860a1e3e015969b813a101df0f854e2f0ea7e42536904fc87a7" name="abbd920a39b4a92860a1e3e015969b813a101df0f854e2f0ea7e42536904fc87a7"></a>GATE_1&#160;</td><td class="fielddoc"></td></tr>
@@ -520,6 +724,84 @@ Static Public Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a23db76cf785e66fd89bc4575f7321abf" name="a23db76cf785e66fd89bc4575f7321abf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23db76cf785e66fd89bc4575f7321abf">&#9670;&nbsp;</a></span>LightControl</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="class_h_l_k___l_d2410.html#a23db76cf785e66fd89bc4575f7321abf">HLK_LD2410::LightControl</a> : uint8_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Light-assisted control of the OUT pin (command 0x00AD, datasheet Table 9) </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a23db76cf785e66fd89bc4575f7321abfad0f95bb5112d41e563a8c9580ca0c559" name="a23db76cf785e66fd89bc4575f7321abfad0f95bb5112d41e563a8c9580ca0c559"></a>LIGHT_CONTROL_OFF&#160;</td><td class="fielddoc"><p >OUT follows the radar only (factory default) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a23db76cf785e66fd89bc4575f7321abfab101ecf52f2b37aa045793b3c5c8f1db" name="a23db76cf785e66fd89bc4575f7321abfab101ecf52f2b37aa045793b3c5c8f1db"></a>LIGHT_BELOW_THRESHOLD&#160;</td><td class="fielddoc"><p >OUT can signal presence only while the light level is below the threshold (e.g. only when dark) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a23db76cf785e66fd89bc4575f7321abfaeeccdb9a89d22eebcbf2c82b6405d4e5" name="a23db76cf785e66fd89bc4575f7321abfaeeccdb9a89d22eebcbf2c82b6405d4e5"></a>LIGHT_ABOVE_THRESHOLD&#160;</td><td class="fielddoc"><p >OUT can signal presence only while the light level is above the threshold. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="a8fb3d1023c49f4653edbc155cda9ba8d" name="a8fb3d1023c49f4653edbc155cda9ba8d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8fb3d1023c49f4653edbc155cda9ba8d">&#9670;&nbsp;</a></span>LogLevel</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="class_h_l_k___l_d2410.html#a8fb3d1023c49f4653edbc155cda9ba8d">HLK_LD2410::LogLevel</a> : uint8_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Log levels for <a class="el" href="class_h_l_k___l_d2410.html#a59e29b8f83e9ae8b74aa98c266f2bea0" title="Sets where the library&#39;s log messages go and how much is printed">setLogger()</a> - only the levels compiled in (_LOG_LEVEL build flag, default 2) can be printed </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a8fb3d1023c49f4653edbc155cda9ba8da440693e429be7d9431be9bbf64d2e559" name="a8fb3d1023c49f4653edbc155cda9ba8da440693e429be7d9431be9bbf64d2e559"></a>LOG_OFF&#160;</td><td class="fielddoc"><p >nothing </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a8fb3d1023c49f4653edbc155cda9ba8da57a6351df93e874cfdc0a53f384ac41f" name="a8fb3d1023c49f4653edbc155cda9ba8da57a6351df93e874cfdc0a53f384ac41f"></a>LOG_ERROR&#160;</td><td class="fielddoc"><p >errors </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a8fb3d1023c49f4653edbc155cda9ba8daf2ea1c2e308ca74d4f1c926498bbab47" name="a8fb3d1023c49f4653edbc155cda9ba8daf2ea1c2e308ca74d4f1c926498bbab47"></a>LOG_WARN&#160;</td><td class="fielddoc"><p >also warnings </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a8fb3d1023c49f4653edbc155cda9ba8da25568b43be85a4b65625189ec196f520" name="a8fb3d1023c49f4653edbc155cda9ba8da25568b43be85a4b65625189ec196f520"></a>LOG_INFO&#160;</td><td class="fielddoc"><p >also information </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a8fb3d1023c49f4653edbc155cda9ba8da4d4002e883ae0aec3542af30db012a3b" name="a8fb3d1023c49f4653edbc155cda9ba8da4d4002e883ae0aec3542af30db012a3b"></a>LOG_DEBUG&#160;</td><td class="fielddoc"><p >also debug messages </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a8fb3d1023c49f4653edbc155cda9ba8da04198f4d6c989bf871b561984ccae377" name="a8fb3d1023c49f4653edbc155cda9ba8da04198f4d6c989bf871b561984ccae377"></a>LOG_FRAMES&#160;</td><td class="fielddoc"><p >also hex dumps of the sent and received frames </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a8fb3d1023c49f4653edbc155cda9ba8da6637abb894d95009e5ff338be044dea3" name="a8fb3d1023c49f4653edbc155cda9ba8da6637abb894d95009e5ff338be044dea3"></a>LOG_VERBOSE&#160;</td><td class="fielddoc"><p >everything </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="af58127f547921484af09c95cc09925dc" name="af58127f547921484af09c95cc09925dc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af58127f547921484af09c95cc09925dc">&#9670;&nbsp;</a></span>OutDefault</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="class_h_l_k___l_d2410.html#af58127f547921484af09c95cc09925dc">HLK_LD2410::OutDefault</a> : uint8_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Electrical level of the OUT pin when no person is present (command 0x00AD, datasheet Table 9) </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="af58127f547921484af09c95cc09925dca737dd5e5febcd391a16614addd870de4" name="af58127f547921484af09c95cc09925dca737dd5e5febcd391a16614addd870de4"></a>OUT_DEFAULT_LOW&#160;</td><td class="fielddoc"><p >low when no person, high on presence (factory default) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="af58127f547921484af09c95cc09925dca282ee410cfc47d834bae20ebd10e5958" name="af58127f547921484af09c95cc09925dca282ee410cfc47d834bae20ebd10e5958"></a>OUT_DEFAULT_HIGH&#160;</td><td class="fielddoc"><p >high when no person, low on presence </p>
+</td></tr>
+</table>
+
+</div>
+</div>
 <a id="a0fbe7681645f3d9871cc062537a00348" name="a0fbe7681645f3d9871cc062537a00348"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0fbe7681645f3d9871cc062537a00348">&#9670;&nbsp;</a></span>RadarCommand</h2>
 
@@ -531,22 +813,49 @@ Static Public Member Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Command words of the configuration commands (the ACK frame echoes the command word | 0x0100) </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a35265bd87889fdab571a179b5d82747e" name="a0fbe7681645f3d9871cc062537a00348a35265bd87889fdab571a179b5d82747e"></a>ENABLE_CONFIG_MODE&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348adbce74d34697f742c514a7f836cc6ef3" name="a0fbe7681645f3d9871cc062537a00348adbce74d34697f742c514a7f836cc6ef3"></a>DISABLE_CONFIG_MODE&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348aa4e759b3ed3d1f3d0be178f9196b696e" name="a0fbe7681645f3d9871cc062537a00348aa4e759b3ed3d1f3d0be178f9196b696e"></a>SET_MAX_DIST_AND_DUR&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a0e0f25b3fb01b2ee0374acf4b338981f" name="a0fbe7681645f3d9871cc062537a00348a0e0f25b3fb01b2ee0374acf4b338981f"></a>READ_PARAMETER&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348ad4f33b38d4e7ad02e10dd183dc96e1e0" name="a0fbe7681645f3d9871cc062537a00348ad4f33b38d4e7ad02e10dd183dc96e1e0"></a>ENABLE_ENGINEERING_MODE&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a50b054af3877b6fadc17349077c4a4e6" name="a0fbe7681645f3d9871cc062537a00348a50b054af3877b6fadc17349077c4a4e6"></a>DISABLE_ENGINEERING_MODE&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a3ac5d1673eb5641c6bddd5a2acbe5cd1" name="a0fbe7681645f3d9871cc062537a00348a3ac5d1673eb5641c6bddd5a2acbe5cd1"></a>SET_GATE_SENS_CONFIG&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348aef656de68901a2c3b61919e65a174cb8" name="a0fbe7681645f3d9871cc062537a00348aef656de68901a2c3b61919e65a174cb8"></a>READ_FIRMWARE_VERSION&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348af2aa0e1e2a064b873f15cda483123744" name="a0fbe7681645f3d9871cc062537a00348af2aa0e1e2a064b873f15cda483123744"></a>SET_BAUDRATE&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a04d03e9a8bef936df0641c7e5507dad3" name="a0fbe7681645f3d9871cc062537a00348a04d03e9a8bef936df0641c7e5507dad3"></a>FACTORY_RESET&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a1cb807c85148e9c6a563a32227678261" name="a0fbe7681645f3d9871cc062537a00348a1cb807c85148e9c6a563a32227678261"></a>RESTART&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a642528ca2a21a465dad8e478046eefce" name="a0fbe7681645f3d9871cc062537a00348a642528ca2a21a465dad8e478046eefce"></a>SET_BLUETOOTH&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348acdb61146c72e9f9d78f3c1536289b1c7" name="a0fbe7681645f3d9871cc062537a00348acdb61146c72e9f9d78f3c1536289b1c7"></a>READ_MAC_ADDRESS&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a6cf1f81c4ebad9cda76291061f20e24d" name="a0fbe7681645f3d9871cc062537a00348a6cf1f81c4ebad9cda76291061f20e24d"></a>SET_DISTANCE_RESOLUTION&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a85bcf81d5b59c034cc26b4cfbfd2fb49" name="a0fbe7681645f3d9871cc062537a00348a85bcf81d5b59c034cc26b4cfbfd2fb49"></a>READ_DISTANCE_RESOLUTION&#160;</td><td class="fielddoc"></td></tr>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a35265bd87889fdab571a179b5d82747e" name="a0fbe7681645f3d9871cc062537a00348a35265bd87889fdab571a179b5d82747e"></a>ENABLE_CONFIG_MODE&#160;</td><td class="fielddoc"><p >enable configuration mode </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348adbce74d34697f742c514a7f836cc6ef3" name="a0fbe7681645f3d9871cc062537a00348adbce74d34697f742c514a7f836cc6ef3"></a>DISABLE_CONFIG_MODE&#160;</td><td class="fielddoc"><p >disable configuration mode </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348aa4e759b3ed3d1f3d0be178f9196b696e" name="a0fbe7681645f3d9871cc062537a00348aa4e759b3ed3d1f3d0be178f9196b696e"></a>SET_MAX_DIST_AND_DUR&#160;</td><td class="fielddoc"><p >set the maximum Distance Gate and Unmanned Duration Parameter </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a0e0f25b3fb01b2ee0374acf4b338981f" name="a0fbe7681645f3d9871cc062537a00348a0e0f25b3fb01b2ee0374acf4b338981f"></a>READ_PARAMETER&#160;</td><td class="fielddoc"><p >read the parameters from the radar </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348ad4f33b38d4e7ad02e10dd183dc96e1e0" name="a0fbe7681645f3d9871cc062537a00348ad4f33b38d4e7ad02e10dd183dc96e1e0"></a>ENABLE_ENGINEERING_MODE&#160;</td><td class="fielddoc"><p >enable engineering mode of the radar </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a50b054af3877b6fadc17349077c4a4e6" name="a0fbe7681645f3d9871cc062537a00348a50b054af3877b6fadc17349077c4a4e6"></a>DISABLE_ENGINEERING_MODE&#160;</td><td class="fielddoc"><p >disable engineering mode </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a3ac5d1673eb5641c6bddd5a2acbe5cd1" name="a0fbe7681645f3d9871cc062537a00348a3ac5d1673eb5641c6bddd5a2acbe5cd1"></a>SET_GATE_SENS_CONFIG&#160;</td><td class="fielddoc"><p >set sensitivity 0-100% for moving and stationary gates </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348aef656de68901a2c3b61919e65a174cb8" name="a0fbe7681645f3d9871cc062537a00348aef656de68901a2c3b61919e65a174cb8"></a>READ_FIRMWARE_VERSION&#160;</td><td class="fielddoc"><p >read the firmware version </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348af2aa0e1e2a064b873f15cda483123744" name="a0fbe7681645f3d9871cc062537a00348af2aa0e1e2a064b873f15cda483123744"></a>SET_BAUDRATE&#160;</td><td class="fielddoc"><p >set serial baud rate </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a04d03e9a8bef936df0641c7e5507dad3" name="a0fbe7681645f3d9871cc062537a00348a04d03e9a8bef936df0641c7e5507dad3"></a>FACTORY_RESET&#160;</td><td class="fielddoc"><p >Factory Reset. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a1cb807c85148e9c6a563a32227678261" name="a0fbe7681645f3d9871cc062537a00348a1cb807c85148e9c6a563a32227678261"></a>RESTART&#160;</td><td class="fielddoc"><p >Restart the radar. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a642528ca2a21a465dad8e478046eefce" name="a0fbe7681645f3d9871cc062537a00348a642528ca2a21a465dad8e478046eefce"></a>SET_BLUETOOTH&#160;</td><td class="fielddoc"><p >Turn on/off bluetooth. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348acdb61146c72e9f9d78f3c1536289b1c7" name="a0fbe7681645f3d9871cc062537a00348acdb61146c72e9f9d78f3c1536289b1c7"></a>READ_MAC_ADDRESS&#160;</td><td class="fielddoc"><p >Read the MAC address. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a6cf1f81c4ebad9cda76291061f20e24d" name="a0fbe7681645f3d9871cc062537a00348a6cf1f81c4ebad9cda76291061f20e24d"></a>SET_DISTANCE_RESOLUTION&#160;</td><td class="fielddoc"><p >Set the distance gates resolution 0.2m | 0.75m. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a85bcf81d5b59c034cc26b4cfbfd2fb49" name="a0fbe7681645f3d9871cc062537a00348a85bcf81d5b59c034cc26b4cfbfd2fb49"></a>READ_DISTANCE_RESOLUTION&#160;</td><td class="fielddoc"><p >Query the distance resolution. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348abb2343af06e10be698a7ddd4590cc406" name="a0fbe7681645f3d9871cc062537a00348abb2343af06e10be698a7ddd4590cc406"></a>SET_AUX_CONTROL&#160;</td><td class="fielddoc"><p >Set the light-assisted OUT pin control (LD2410B) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a33024bbbcd2d263c77fd6f74262e4c93" name="a0fbe7681645f3d9871cc062537a00348a33024bbbcd2d263c77fd6f74262e4c93"></a>READ_AUX_CONTROL&#160;</td><td class="fielddoc"><p >Query the light-assisted OUT pin control (LD2410B) </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a68644e25aba2e5cebebb0cdb712fe60b" name="a0fbe7681645f3d9871cc062537a00348a68644e25aba2e5cebebb0cdb712fe60b"></a>SET_BT_PASSWORD&#160;</td><td class="fielddoc"><p >Set the Bluetooth password (6 ASCII characters, default "HiLink") </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a6dd70e536a62923563f5fc6b83228bf7" name="a0fbe7681645f3d9871cc062537a00348a6dd70e536a62923563f5fc6b83228bf7"></a>START_AUTO_THRESHOLD&#160;</td><td class="fielddoc"><p >Start the automatic threshold calibration (fw &gt;= 2.44) - UNTESTED, not in the datasheets. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a0fbe7681645f3d9871cc062537a00348a0fd82af1a004e980e332458069156eb9" name="a0fbe7681645f3d9871cc062537a00348a0fd82af1a004e980e332458069156eb9"></a>QUERY_AUTO_THRESHOLD&#160;</td><td class="fielddoc"><p >Query the automatic threshold calibration state (fw &gt;= 2.44) - UNTESTED, not in the datasheets. </p>
+</td></tr>
 </table>
 
 </div>
@@ -567,13 +876,13 @@ Static Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Class representing the radar sensor communicates to the radar through the UART </p>
+<p>Creates the object, nothing is sent to the sensor. Call <a class="el" href="class_h_l_k___l_d2410.html#a9d3d32062d49f4e7f319e4c0c37f65d4" title="Initialize the radar sensor and associate it to UART">begin()</a> before using the other functions </p>
 
 </div>
 </div>
 <h2 class="groupheader">Member Function Documentation</h2>
-<a id="a8854e28501a8477b08de801b38248006" name="a8854e28501a8477b08de801b38248006"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8854e28501a8477b08de801b38248006">&#9670;&nbsp;</a></span>_dumpCurrentFrame()</h2>
+<a id="a2065a33256ae3bf5110a55c6634ae75a" name="a2065a33256ae3bf5110a55c6634ae75a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2065a33256ae3bf5110a55c6634ae75a">&#9670;&nbsp;</a></span>_dumpCurrentFrame() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -584,14 +893,14 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">void HLK_LD2410::_dumpCurrentFrame </td>
           <td>(</td>
-          <td class="paramtype">String&#160;</td>
+          <td class="paramtype">const char *&#160;</td>
           <td class="paramname"><em>label</em> = <code>&quot;&quot;</code>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Stream &amp;&#160;</td>
-          <td class="paramname"><em>dumpStream</em> = <code>Serial</code>&#160;</td>
+          <td class="paramtype">Print &amp;&#160;</td>
+          <td class="paramname"><em>dumpStream</em> = <code><a class="el" href="_h_l_k___l_d2410_8h.html#ab5600184c24ab94c7fceffcdfe801741">HLK_LD2410_DEBUG_STREAM</a></code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -606,12 +915,65 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>DEBUGGING: Dumps the butes of the last current (ongoing) frame </p>
+<p>DEBUGGING: Dumps the bytes of the current (ongoing) frame </p>
+<p >Prints only if the frame dumps are compiled in (_LOG_LEVEL &gt;= 7 build flag), otherwise does nothing, so the calls can stay in a sketch</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">label</td><td>text printed before the frame</td></tr>
+    <tr><td class="paramname">dumpStream</td><td>where to print</td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
-<a id="a27b55aaa0520aa621cb8db090ccebc79" name="a27b55aaa0520aa621cb8db090ccebc79"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a27b55aaa0520aa621cb8db090ccebc79">&#9670;&nbsp;</a></span>_dumpFrame()</h2>
+<a id="ae4d139f9b8cf89791e912486da2a4f07" name="ae4d139f9b8cf89791e912486da2a4f07"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4d139f9b8cf89791e912486da2a4f07">&#9670;&nbsp;</a></span>_dumpCurrentFrame() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void HLK_LD2410::_dumpCurrentFrame </td>
+          <td>(</td>
+          <td class="paramtype">const String &amp;&#160;</td>
+          <td class="paramname"><em>label</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Print &amp;&#160;</td>
+          <td class="paramname"><em>dumpStream</em> = <code><a class="el" href="_h_l_k___l_d2410_8h.html#ab5600184c24ab94c7fceffcdfe801741">HLK_LD2410_DEBUG_STREAM</a></code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>DEBUGGING: <a class="el" href="class_h_l_k___l_d2410.html#a2065a33256ae3bf5110a55c6634ae75a" title="DEBUGGING: Dumps the bytes of the current (ongoing) frame">_dumpCurrentFrame()</a> for a String label </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">label</td><td>text printed before the frame</td></tr>
+    <tr><td class="paramname">dumpStream</td><td>where to print</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a3b510c2bd3cac831bcbd0a67f62c304b" name="a3b510c2bd3cac831bcbd0a67f62c304b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3b510c2bd3cac831bcbd0a67f62c304b">&#9670;&nbsp;</a></span>_dumpFrame() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -634,20 +996,20 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">String&#160;</td>
+          <td class="paramtype">const char *&#160;</td>
           <td class="paramname"><em>pre</em> = <code>&quot;&quot;</code>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">String&#160;</td>
+          <td class="paramtype">const char *&#160;</td>
           <td class="paramname"><em>post</em> = <code>&quot;&quot;</code>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Stream &amp;&#160;</td>
-          <td class="paramname"><em>dumpStream</em> = <code>Serial</code>&#160;</td>
+          <td class="paramtype">Print &amp;&#160;</td>
+          <td class="paramname"><em>dumpStream</em> = <code><a class="el" href="_h_l_k___l_d2410_8h.html#ab5600184c24ab94c7fceffcdfe801741">HLK_LD2410_DEBUG_STREAM</a></code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -663,11 +1025,89 @@ Static Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>DEBUGGING: Dumps a buffer as a frame </p>
+<p >Always prints (it is not affected by _LOG_LEVEL)</p>
+<p >pre / post are printed before / after the hex bytes; the const char* version allocates nothing (all internal calls pass string literals), the const String&amp; version is for String labels</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">buff</td><td>the bytes</td></tr>
+    <tr><td class="paramname">len</td><td>number of bytes</td></tr>
+    <tr><td class="paramname">pre</td><td>printed before the bytes</td></tr>
+    <tr><td class="paramname">post</td><td>printed after the bytes</td></tr>
+    <tr><td class="paramname">dumpStream</td><td>where to print</td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
-<a id="a57ae1a96d5dbf6453200fc8072701115" name="a57ae1a96d5dbf6453200fc8072701115"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a57ae1a96d5dbf6453200fc8072701115">&#9670;&nbsp;</a></span>_dumpLastFrame()</h2>
+<a id="a58c3a05d1881bf59daa6552a9012366c" name="a58c3a05d1881bf59daa6552a9012366c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a58c3a05d1881bf59daa6552a9012366c">&#9670;&nbsp;</a></span>_dumpFrame() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static void HLK_LD2410::_dumpFrame </td>
+          <td>(</td>
+          <td class="paramtype">const uint8_t *&#160;</td>
+          <td class="paramname"><em>buff</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>len</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const String &amp;&#160;</td>
+          <td class="paramname"><em>pre</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const String &amp;&#160;</td>
+          <td class="paramname"><em>post</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Print &amp;&#160;</td>
+          <td class="paramname"><em>dumpStream</em> = <code><a class="el" href="_h_l_k___l_d2410_8h.html#ab5600184c24ab94c7fceffcdfe801741">HLK_LD2410_DEBUG_STREAM</a></code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>DEBUGGING: <a class="el" href="class_h_l_k___l_d2410.html#a3b510c2bd3cac831bcbd0a67f62c304b" title="DEBUGGING: Dumps a buffer as a frame">_dumpFrame()</a> for String labels </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">buff</td><td>the bytes</td></tr>
+    <tr><td class="paramname">len</td><td>number of bytes</td></tr>
+    <tr><td class="paramname">pre</td><td>printed before the bytes</td></tr>
+    <tr><td class="paramname">post</td><td>printed after the bytes</td></tr>
+    <tr><td class="paramname">dumpStream</td><td>where to print</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a900269870164c4772ea58df3a59e6fb1" name="a900269870164c4772ea58df3a59e6fb1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a900269870164c4772ea58df3a59e6fb1">&#9670;&nbsp;</a></span>_dumpLastFrame() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -678,14 +1118,14 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">void HLK_LD2410::_dumpLastFrame </td>
           <td>(</td>
-          <td class="paramtype">String&#160;</td>
+          <td class="paramtype">const char *&#160;</td>
           <td class="paramname"><em>label</em> = <code>&quot;&quot;</code>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Stream &amp;&#160;</td>
-          <td class="paramname"><em>dumpStream</em> = <code>Serial</code>&#160;</td>
+          <td class="paramtype">Print &amp;&#160;</td>
+          <td class="paramname"><em>dumpStream</em> = <code><a class="el" href="_h_l_k___l_d2410_8h.html#ab5600184c24ab94c7fceffcdfe801741">HLK_LD2410_DEBUG_STREAM</a></code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -700,7 +1140,60 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>DEBUGGING: Dumps the butes of the last complitely received frame </p>
+<p>DEBUGGING: Dumps the bytes of the last completely received frame </p>
+<p >Prints only if the frame dumps are compiled in (_LOG_LEVEL &gt;= 7 build flag), otherwise does nothing, so the calls can stay in a sketch</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">label</td><td>text printed before the frame</td></tr>
+    <tr><td class="paramname">dumpStream</td><td>where to print</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a545e06437bbbcb5d26a543b2641f5634" name="a545e06437bbbcb5d26a543b2641f5634"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a545e06437bbbcb5d26a543b2641f5634">&#9670;&nbsp;</a></span>_dumpLastFrame() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void HLK_LD2410::_dumpLastFrame </td>
+          <td>(</td>
+          <td class="paramtype">const String &amp;&#160;</td>
+          <td class="paramname"><em>label</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Print &amp;&#160;</td>
+          <td class="paramname"><em>dumpStream</em> = <code><a class="el" href="_h_l_k___l_d2410_8h.html#ab5600184c24ab94c7fceffcdfe801741">HLK_LD2410_DEBUG_STREAM</a></code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>DEBUGGING: <a class="el" href="class_h_l_k___l_d2410.html#a900269870164c4772ea58df3a59e6fb1" title="DEBUGGING: Dumps the bytes of the last completely received frame">_dumpLastFrame()</a> for a String label </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">label</td><td>text printed before the frame</td></tr>
+    <tr><td class="paramname">dumpStream</td><td>where to print</td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -727,8 +1220,8 @@ Static Public Member Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<p >Has to be initialized to he appropriate speed before calling <a class="el" href="class_h_l_k___l_d2410.html#a9d3d32062d49f4e7f319e4c0c37f65d4" title="Initialize the radar sensor and associate it to UART">begin()</a></p>
-<dl class="section return"><dt>Returns</dt><dd>true on sucess</dd></dl>
+<p >The UART has to be initialized to the speed of the sensor before calling <a class="el" href="class_h_l_k___l_d2410.html#a9d3d32062d49f4e7f319e4c0c37f65d4" title="Initialize the radar sensor and associate it to UART">begin()</a>. Nothing is sent to the sensor, so this does not check that it is connected (use <a class="el" href="class_h_l_k___l_d2410.html#a40ccda6635c0a2cf783a621a128282fb" title="Enter the configuration mode of the radar sensor">enableConfigMode()</a> or <a class="el" href="class_h_l_k___l_d2410.html#a60573141230910a932d06fdc2895df5d" title="Returns the firmware version of the radar sensor">reqFirmwareVersion()</a> for that)</p>
+<dl class="section return"><dt>Returns</dt><dd>always true</dd></dl>
 
 </div>
 </div>
@@ -764,17 +1257,17 @@ Static Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Waits for an accknoledgement for an issued command </p>
-<p >Waits for an accknoledgement for an issued command to radar sensor waits for the ACK frame and checks its validity</p>
+<p>Checks the received ACK frame and ends the configuration mode if requested </p>
+<p >Does not wait for the ACK frame: call readAckFrame(cmd) first and pass its result</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">command</td><td>command to be sent (see <a class="el" href="">enum RadarCommand</a>)</td></tr>
-    <tr><td class="paramname">AckFrameReceived</td><td>was an ACK frame succesfully received</td></tr>
-    <tr><td class="paramname">remainInConfig</td><td>wherethere to remain on config mode after ACK has been received</td></tr>
+    <tr><td class="paramname">command</td><td>the command that was sent (see <a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348">RadarCommand</a>)</td></tr>
+    <tr><td class="paramname">AckFrameReceived</td><td>was an ACK frame successfully received</td></tr>
+    <tr><td class="paramname">remainInConfig</td><td>true to stay in configuration mode, false to leave it</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>true on sucess</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>true if the radar acknowledged this command with the status success</dd></dl>
 
 </div>
 </div>
@@ -802,7 +1295,7 @@ Static Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Returns the detection distance reported by the radar sensor </p>
-<p >Note: returns the data from the last completely received packet (that can be up to 70ms old)</p>
+<p >Note: returns the data from the last completely received packet (the sensor sends one about every 100 ms)</p>
 <dl class="section return"><dt>Returns</dt><dd>distance (in cm)</dd></dl>
 
 </div>
@@ -822,9 +1315,9 @@ Static Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Exit the configuration mode of the radar sesnsor </p>
+<p>Exit the configuration mode of the radar sensor </p>
 <p >Sends the command to the sensor to end configuration mode</p>
-<dl class="section return"><dt>Returns</dt><dd>true on sucess</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success</dd></dl>
 
 </div>
 </div>
@@ -851,17 +1344,17 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Disable the Enginnering mode on the radar sesnsor <br  />
+<p>Disable the Engineering mode on the radar sensor <br  />
  </p>
 <p >Sends the command to the sensor to exit engineering mode (goes back to basic target reporting mode) and waits for reply (ACK frame) from the sensor</p>
-<p >The sensor should start reoprting basic target data after this</p>
+<p >The sensor should start reporting basic target data after this</p>
 <p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
-<dl class="section return"><dt>Returns</dt><dd>true on sucess</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success</dd></dl>
 
 </div>
 </div>
-<a id="a1224e909d676a72f71ff96f0e2c6ebf0" name="a1224e909d676a72f71ff96f0e2c6ebf0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1224e909d676a72f71ff96f0e2c6ebf0">&#9670;&nbsp;</a></span>enableConfigMode()</h2>
+<a id="a40ccda6635c0a2cf783a621a128282fb" name="a40ccda6635c0a2cf783a621a128282fb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a40ccda6635c0a2cf783a621a128282fb">&#9670;&nbsp;</a></span>enableConfigMode()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -869,15 +1362,22 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">bool HLK_LD2410::enableConfigMode </td>
           <td>(</td>
-          <td class="paramname"></td><td>)</td>
+          <td class="paramtype">uint8_t&#160;</td>
+          <td class="paramname"><em>attempts</em> = <code>3</code></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Enter the configuration mode of the radar sesnsor </p>
-<p >Sends the command to the sensor to enable configuration mode and waits for reply (ACK frame) from the sensor</p>
-<dl class="section return"><dt>Returns</dt><dd>true on sucess</dd></dl>
+<p>Enter the configuration mode of the radar sensor </p>
+<p >Sends the command to the sensor to enable configuration mode and waits for reply (ACK frame) from the sensor. While reporting, the sensor sometimes misses the command, so it is sent up to attempts times (each attempt waits at most the frame timeout).</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">attempts</td><td>how many times to send the command before giving up (default 3)</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success</dd></dl>
 
 </div>
 </div>
@@ -904,12 +1404,12 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Enables the Enginnering mode on the radar sesnsor <br  />
+<p>Enables the Engineering mode on the radar sensor <br  />
  </p>
 <p >Sends the command to the sensor to enter engineering mode and waits for reply (ACK frame) from the sensor</p>
-<p >The sensor should start reoprting engneering data after this</p>
+<p >The sensor should start reporting engineering data after this</p>
 <p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
-<dl class="section return"><dt>Returns</dt><dd>true on sucess</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success</dd></dl>
 
 </div>
 </div>
@@ -937,15 +1437,15 @@ Static Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Returns the timstamp (millis) of the current/last frame </p>
+<p>Returns the timestamp (millis) of the current/last frame </p>
 <p >can select current or previous frame</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">frame</td><td>frame selector: true (default) for the last cmoplitely received frame / false for the current frame</td></tr>
+    <tr><td class="paramname">frame</td><td>frame selector: true (default) for the last completely received frame / false for the current frame</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>timstamp (millis) at which the first byte of the frame has been received</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>timestamp (millis) at which the first byte of the frame has been received</dd></dl>
 
 </div>
 </div>
@@ -969,7 +1469,7 @@ Static Public Member Functions</h2></td></tr>
 <p >can select current or previous frame</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">frame</td><td>frame selector: true (default) for the last cmoplitely received frame / false for the current frame</td></tr>
+    <tr><td class="paramname">frame</td><td>frame selector: true (default) for the last completely received frame / false for the current frame</td></tr>
   </table>
   </dd>
 </dl>
@@ -1015,8 +1515,8 @@ UNKNOWN_FRAME  </li>
 </table>
 </div><div class="memdoc">
 
-<p>Returns the timeout for waiting for an accknowledgement frame in milliseconds </p>
-<dl class="section return"><dt>Returns</dt><dd>Time in milliseconds to wait for a response (ACK fame)</dd></dl>
+<p>Returns the timeout for waiting for an acknowledgement frame in milliseconds </p>
+<dl class="section return"><dt>Returns</dt><dd>Time in milliseconds to wait for a response (ACK frame)</dd></dl>
 
 </div>
 </div>
@@ -1048,6 +1548,147 @@ UNKNOWN_FRAME  </li>
 
 </div>
 </div>
+<a id="a86aa3587d2a2c09b7f12c5bb5c5b96e5" name="a86aa3587d2a2c09b7f12c5bb5c5b96e5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a86aa3587d2a2c09b7f12c5bb5c5b96e5">&#9670;&nbsp;</a></span>hasEngineeringData()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool HLK_LD2410::hasEngineeringData </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Is engineering data available (the last received frame is an engineering data frame) </p>
+<dl class="section return"><dt>Returns</dt><dd>true if the per-gate getters (maxMovingDistanceGates, movementEnergyAtDistance, ...) return valid data</dd></dl>
+
+</div>
+</div>
+<a id="aaa66d8217e0192c7ceddc153fb452711" name="aaa66d8217e0192c7ceddc153fb452711"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa66d8217e0192c7ceddc153fb452711">&#9670;&nbsp;</a></span>hasTargetData()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool HLK_LD2410::hasTargetData </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Is target data available (the last received frame is a basic or an engineering data frame) </p>
+<p >After a configuration command the last frame is the ACK frame - the target getters return 0 until the next data frame</p>
+<dl class="section return"><dt>Returns</dt><dd>true if the target getters return valid data</dd></dl>
+
+</div>
+</div>
+<a id="a9ed72fb67e44d92ca585cb6839a08e52" name="a9ed72fb67e44d92ca585cb6839a08e52"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9ed72fb67e44d92ca585cb6839a08e52">&#9670;&nbsp;</a></span>lightLevel()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t HLK_LD2410::lightLevel </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the ambient light level measured by the photodiode of the module (LD2410B, engineering mode only) </p>
+<dl class="section return"><dt>Returns</dt><dd>light level 0..255 (0 if the last frame is not an engineering frame)</dd></dl>
+
+</div>
+</div>
+<a id="aa80bb5a1e2a2ea590bee7e8a7042f034" name="aa80bb5a1e2a2ea590bee7e8a7042f034"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa80bb5a1e2a2ea590bee7e8a7042f034">&#9670;&nbsp;</a></span>logger()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Print * HLK_LD2410::logger </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the current log destination </p>
+<dl class="section return"><dt>Returns</dt><dd>the Print object set with <a class="el" href="class_h_l_k___l_d2410.html#a59e29b8f83e9ae8b74aa98c266f2bea0" title="Sets where the library&#39;s log messages go and how much is printed">setLogger()</a>, nullptr if logging is off</dd></dl>
+
+</div>
+</div>
+<a id="a2e604bd28c2009973d428faf0d2feb2f" name="a2e604bd28c2009973d428faf0d2feb2f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2e604bd28c2009973d428faf0d2feb2f">&#9670;&nbsp;</a></span>logLevelSet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="class_h_l_k___l_d2410.html#a8fb3d1023c49f4653edbc155cda9ba8d">LogLevel</a> HLK_LD2410::logLevelSet </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the current log level </p>
+<dl class="section return"><dt>Returns</dt><dd>the most detailed level that is printed</dd></dl>
+
+</div>
+</div>
 <a id="a37094b080e6470fddf524bf3cae30a69" name="a37094b080e6470fddf524bf3cae30a69"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a37094b080e6470fddf524bf3cae30a69">&#9670;&nbsp;</a></span>maxMovingDistanceGates()</h2>
 
@@ -1071,8 +1712,8 @@ UNKNOWN_FRAME  </li>
 </table>
 </div><div class="memdoc">
 
-<p>Returns the number of gates for movement registartion as configured in radar sensor </p>
-<dl class="section return"><dt>Returns</dt><dd>number of configured gates</dd></dl>
+<p>Returns the highest gate used for moving targets as configured in the radar sensor (engineering mode only) </p>
+<dl class="section return"><dt>Returns</dt><dd>gate number 0..8 (0 if the last frame is not an engineering frame)</dd></dl>
 
 </div>
 </div>
@@ -1099,8 +1740,8 @@ UNKNOWN_FRAME  </li>
 </table>
 </div><div class="memdoc">
 
-<p>Returns the number of gates for static presence registartion as configured in radar sensor </p>
-<dl class="section return"><dt>Returns</dt><dd>number of configured gates</dd></dl>
+<p>Returns the highest gate used for stationary targets as configured in the radar sensor (engineering mode only) </p>
+<dl class="section return"><dt>Returns</dt><dd>gate number 0..8 (0 if the last frame is not an engineering frame)</dd></dl>
 
 </div>
 </div>
@@ -1131,11 +1772,11 @@ UNKNOWN_FRAME  </li>
 <p>Returns the energy of the moving target at given distance </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">n</td><td>the number of the gate (default 75cm per gate)</td></tr>
+    <tr><td class="paramname">n</td><td>the number of the gate 0..GATES-1 (default 75cm per gate)</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>energy (0-100)</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>energy (0-100), 0 if the last frame is not an engineering frame or n is out of range</dd></dl>
 
 </div>
 </div>
@@ -1163,7 +1804,7 @@ UNKNOWN_FRAME  </li>
 </div><div class="memdoc">
 
 <p>Has a movement been registered by the radar sensor </p>
-<p >Note: returns the data from the last completely received packet (that can be up to 70ms old)</p>
+<p >Note: returns the data from the last completely received packet (the sensor sends one about every 100 ms)</p>
 <dl class="section return"><dt>Returns</dt><dd>moving target detected - true / false</dd></dl>
 
 </div>
@@ -1192,7 +1833,7 @@ UNKNOWN_FRAME  </li>
 </div><div class="memdoc">
 
 <p>Returns the distance to the moving target registered by the radar sensor </p>
-<p >Note: returns the data from the last completely received packet (that can be up to 70ms old)</p>
+<p >Note: returns the data from the last completely received packet (the sensor sends one about every 100 ms)</p>
 <dl class="section return"><dt>Returns</dt><dd>the distance (in cm)</dd></dl>
 
 </div>
@@ -1221,8 +1862,66 @@ UNKNOWN_FRAME  </li>
 </div><div class="memdoc">
 
 <p>Returns the energy of the moving target registered by the radar sensor </p>
-<p >Note: returns the data from the last completely received packet (that can be up to 70ms old)</p>
+<p >Note: returns the data from the last completely received packet (the sensor sends one about every 100 ms)</p>
 <dl class="section return"><dt>Returns</dt><dd>energy value (0-100)</dd></dl>
+
+</div>
+</div>
+<a id="a2ff1b2bf112a93b40bc8bd320b5f9ef8" name="a2ff1b2bf112a93b40bc8bd320b5f9ef8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2ff1b2bf112a93b40bc8bd320b5f9ef8">&#9670;&nbsp;</a></span>outPinState()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool HLK_LD2410::outPinState </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the state of the OUT pin as reported by the module (engineering mode only) </p>
+<p >This is the logical state (person present), after the light-assisted control if it is enabled. The electrical level of the pin depends on the OUT default level (see setAuxControl): with OUT_DEFAULT_HIGH the pin is low when this returns true.</p>
+<dl class="section return"><dt>Returns</dt><dd>true if the OUT pin signals presence (false if the last frame is not an engineering frame)</dd></dl>
+
+</div>
+</div>
+<a id="a9c4e61b1c9d251168c581b7f626e5d65" name="a9c4e61b1c9d251168c581b7f626e5d65"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9c4e61b1c9d251168c581b7f626e5d65">&#9670;&nbsp;</a></span>protocolVersion()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint16_t HLK_LD2410::protocolVersion </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the version of the serial protocol that the sensor reported when it last entered the configuration mode </p>
+<p >Sends nothing: the version is taken from the ACK of <a class="el" href="class_h_l_k___l_d2410.html#a40ccda6635c0a2cf783a621a128282fb" title="Enter the configuration mode of the radar sensor">enableConfigMode()</a>, which all the configuration functions call by themselves</p>
+<dl class="section return"><dt>Returns</dt><dd>protocol version (0x0001 in the datasheet), 0 if the configuration mode has not been entered yet</dd></dl>
 
 </div>
 </div>
@@ -1243,16 +1942,19 @@ UNKNOWN_FRAME  </li>
 
 <p>Reads the data coming from the radar sensor </p>
 <p >Reads the data coming from the radar about the sensed target and stores it in a buffer</p>
-<p >To be called repeaditly in the loop()</p>
+<p >To be called repeatedly in the loop()</p>
 <dl class="section return"><dt>Returns</dt><dd>number of bytes read</dd></dl>
 
 </div>
 </div>
 <a id="a28933a4ff5049a22b138780f3ee78d4d" name="a28933a4ff5049a22b138780f3ee78d4d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a28933a4ff5049a22b138780f3ee78d4d">&#9670;&nbsp;</a></span>readAckFrame()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a28933a4ff5049a22b138780f3ee78d4d">&#9670;&nbsp;</a></span>readAckFrame() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">bool HLK_LD2410::readAckFrame </td>
@@ -1261,11 +1963,92 @@ UNKNOWN_FRAME  </li>
           <td></td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Waits for any ACK frame from the radar (see readAckFrame(cmd), which should be preferred) </p>
+<dl class="section return"><dt>Returns</dt><dd>true on success, false on timeout</dd></dl>
+
+</div>
+</div>
+<a id="abc2aa7c15d9dcafb018307f1e5103f8f" name="abc2aa7c15d9dcafb018307f1e5103f8f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abc2aa7c15d9dcafb018307f1e5103f8f">&#9670;&nbsp;</a></span>readAckFrame() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool HLK_LD2410::readAckFrame </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348">RadarCommand</a>&#160;</td>
+          <td class="paramname"><em>cmd</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
 </div><div class="memdoc">
 
 <p>Waits for the response from the radar (ACK frame) after issuing a command to the radar </p>
-<p >Reads the incoming data of the ACK frame and stores it in the buffer and checks its validity</p>
-<dl class="section return"><dt>Returns</dt><dd>true on sucess, false on timeout</dd></dl>
+<p >Processes the incoming frames until the ACK frame of the given command is received (it is then in the last frame buffer) or the frame timeout expires (one deadline for the whole wait). Data frames and ACK frames of other commands (e.g. the late ACK of an earlier, timed out command) are skipped.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">cmd</td><td>the command whose ACK is expected</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success, false on timeout</dd></dl>
+
+</div>
+</div>
+<a id="a552eb827e2acb54e2c735fce1cbd2a14" name="a552eb827e2acb54e2c735fce1cbd2a14"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a552eb827e2acb54e2c735fce1cbd2a14">&#9670;&nbsp;</a></span>reqAutoThresholdStatus()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="class_h_l_k___l_d2410.html#ae1921cf361b7cd7c013b0f69185d3528">HLK_LD2410::AutoThresholdStatus</a> HLK_LD2410::reqAutoThresholdStatus </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Returns the state of the automatic threshold calibration (command 0x001B, firmware &gt;= 2.44) - UNTESTED on a real module </p>
+<p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
+<dl class="section return"><dt>Returns</dt><dd>AUTO_THRESHOLD_NOT_RUN, AUTO_THRESHOLD_RUNNING, AUTO_THRESHOLD_DONE or AUTO_THRESHOLD_ERROR if the query failed</dd></dl>
+
+</div>
+</div>
+<a id="a27473b0fa08a4677f7f6c73f3e6a5874" name="a27473b0fa08a4677f7f6c73f3e6a5874"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a27473b0fa08a4677f7f6c73f3e6a5874">&#9670;&nbsp;</a></span>reqAuxControl()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool HLK_LD2410::reqAuxControl </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_h_l_k___l_d2410_1_1_aux_control.html">AuxControl</a> &amp;&#160;</td>
+          <td class="paramname"><em>aux</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Reads the light-assisted control of the OUT pin (LD2410B, command 0x00AE) </p>
+<p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">aux</td><td>receives the configuration (unchanged if reading failed)</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success (false also if the firmware does not support the command)</dd></dl>
 
 </div>
 </div>
@@ -1287,7 +2070,7 @@ UNKNOWN_FRAME  </li>
 <p>Returns the distance resolution of the radar sensor </p>
 <p >Sends the Read Distance Resolution command to the sensor and waits for reply from the sensor</p>
 <p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="class_h_l_k___l_d2410.html#a6eb62dc23e8755c7e99b4a45b3d054d8">DistanceResolution struct</a> either DR_0_75, DR_0_2 or DR_ERROR if reading failed</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="class_h_l_k___l_d2410.html#a6eb62dc23e8755c7e99b4a45b3d054d8">DistanceResolution</a>: either DR_0_75, DR_0_2 or DR_ERROR if reading failed</dd></dl>
 
 </div>
 </div>
@@ -1309,7 +2092,7 @@ UNKNOWN_FRAME  </li>
 <p>Returns the firmware version of the radar sensor </p>
 <p >Sends the Read Firmware Version command to the sensor and waits for reply from the sensor</p>
 <p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="struct_h_l_k___l_d2410_1_1_firmware_version.html">FirmwareVersion</a> struct containing the firmware type, major, minor and bugfix parts of the version</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="struct_h_l_k___l_d2410_1_1_firmware_version.html">FirmwareVersion</a> struct containing the firmware type, major, minor and bugfix parts of the version (all 0 if reading failed)</dd></dl>
 
 </div>
 </div>
@@ -1331,7 +2114,7 @@ UNKNOWN_FRAME  </li>
 <p>Returns the Bluetooth MAC address of the radar sensor </p>
 <p >Sends the Read MAC address command to the sensor and waits for reply from the sensor</p>
 <p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="struct_h_l_k___l_d2410_1_1_m_a_caddress.html">the MAC address</a></dd></dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="struct_h_l_k___l_d2410_1_1_m_a_caddress.html">the MAC address</a> (all 0 if reading failed)</dd></dl>
 
 </div>
 </div>
@@ -1353,7 +2136,7 @@ UNKNOWN_FRAME  </li>
 <p>Returns the parameters of the radar sensor </p>
 <p >Sends the Read Parameter command to the sensor and waits for reply from the sensor</p>
 <p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
-<dl class="section return"><dt>Returns</dt><dd><a class="el" href="struct_h_l_k___l_d2410_1_1_radar_parameters.html">RadarParameters</a> containing all the parameters of the sensor (#gates, motionSensitivity and StaticSensitivity per gate, noPersonDuration)</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd><a class="el" href="struct_h_l_k___l_d2410_1_1_radar_parameters.html">RadarParameters</a> containing all the parameters of the sensor (highest gates, sensitivity per gate, no-person duration), all 0 if reading failed</dd></dl>
 
 </div>
 </div>
@@ -1380,11 +2163,11 @@ UNKNOWN_FRAME  </li>
 </table>
 </div><div class="memdoc">
 
-<p>Resets the radar sensor - perfoms a factory reset to defaults </p>
+<p>Resets the radar sensor - performs a factory reset to defaults </p>
 <p >Sends the reset command to the sensor and waits for reply (ACK frame) from the sensor</p>
 <p >Restores all configuration values of the sensor to their default values (will become active after sensor restart)</p>
 <p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
-<dl class="section return"><dt>Returns</dt><dd>true on sucess</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success</dd></dl>
 
 </div>
 </div>
@@ -1413,7 +2196,8 @@ UNKNOWN_FRAME  </li>
 
 <p>Restart the radar sensor </p>
 <p >Sends the restart command to the sensor and waits for reply (ACK frame) from the sensor</p>
-<dl class="section return"><dt>Returns</dt><dd>true on sucess</dd></dl>
+<p >The sensor leaves the command mode and starts reporting again after the restart</p>
+<dl class="section return"><dt>Returns</dt><dd>true on success</dd></dl>
 
 </div>
 </div>
@@ -1444,11 +2228,11 @@ UNKNOWN_FRAME  </li>
 <p>Returns the energy of the stationary (resting) target at given distance </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">n</td><td>the number of the gate (default 75cm per gate)</td></tr>
+    <tr><td class="paramname">n</td><td>the number of the gate 0..GATES-1 (default 75cm per gate)</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>energy (0-100)</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>energy (0-100), 0 if the last frame is not an engineering frame or n is out of range</dd></dl>
 
 </div>
 </div>
@@ -1473,11 +2257,11 @@ UNKNOWN_FRAME  </li>
 <p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">command</td><td>command to be sent (see <a class="el" href="">enum RadarCommand</a>)</td></tr>
+    <tr><td class="paramname">command</td><td>command to be sent (see <a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348">RadarCommand</a>)</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>true on sucess</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success</dd></dl>
 
 </div>
 </div>
@@ -1512,12 +2296,59 @@ UNKNOWN_FRAME  </li>
 <p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">command</td><td>command to be sent (see <a class="el" href="">enum RadarCommand</a>)</td></tr>
-    <tr><td class="paramname">value</td><td>value fo the parameter</td></tr>
+    <tr><td class="paramname">command</td><td>command to be sent (see <a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348">RadarCommand</a>)</td></tr>
+    <tr><td class="paramname">value</td><td>value of the parameter</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>true on sucess</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success</dd></dl>
+
+</div>
+</div>
+<a id="ad8c1b09f450c2861aba89b0b5b76b0b6" name="ad8c1b09f450c2861aba89b0b5b76b0b6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad8c1b09f450c2861aba89b0b5b76b0b6">&#9670;&nbsp;</a></span>setAuxControl()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool HLK_LD2410::setAuxControl </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="class_h_l_k___l_d2410.html#a23db76cf785e66fd89bc4575f7321abf">LightControl</a>&#160;</td>
+          <td class="paramname"><em>mode</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t&#160;</td>
+          <td class="paramname"><em>threshold</em> = <code>0x80</code>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="class_h_l_k___l_d2410.html#af58127f547921484af09c95cc09925dc">OutDefault</a>&#160;</td>
+          <td class="paramname"><em>outDefault</em> = <code><a class="el" href="class_h_l_k___l_d2410.html#af58127f547921484af09c95cc09925dca737dd5e5febcd391a16614addd870de4">OUT_DEFAULT_LOW</a></code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the light-assisted control of the OUT pin (LD2410B, command 0x00AD) </p>
+<p >With the light-assisted control on, OUT signals presence only when the radar detects a person and the light condition is met; it returns to no-presence when the radar detects no person.</p>
+<p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">mode</td><td>LIGHT_CONTROL_OFF, LIGHT_BELOW_THRESHOLD or LIGHT_ABOVE_THRESHOLD</td></tr>
+    <tr><td class="paramname">threshold</td><td>light level threshold 0..255 (factory default 0x80)</td></tr>
+    <tr><td class="paramname">outDefault</td><td>OUT pin level when no person is present: OUT_DEFAULT_LOW (factory default) or OUT_DEFAULT_HIGH</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success (false also if the firmware does not support the command)</dd></dl>
 
 </div>
 </div>
@@ -1548,6 +2379,8 @@ UNKNOWN_FRAME  </li>
 <p>Sets the communication speed of the sensor <br  />
  </p>
 <p >Sends the command Set Serial Port Baud Rate to the sensor and waits for reply (ACK frame) from the sensor</p>
+<p >The sensor uses the new speed after <a class="el" href="class_h_l_k___l_d2410.html#a278fbd7777b10464665478edb9e7b9c9" title="Restart the radar sensor">restart()</a>, then the UART has to be changed to the same speed</p>
+<p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">rate</td><td>speed in Bits per second HLK_LD2410::BAUD_xxxx { <ul>
@@ -1572,7 +2405,7 @@ BAUD_460800 </li>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>true on sucess</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success</dd></dl>
 
 </div>
 </div>
@@ -1604,14 +2437,43 @@ BAUD_460800 </li>
 <p >Controls Bluetooth function of the module</p>
 <p >Sends the command to turn on/off Bluetooth and waits for reply from the sensor</p>
 <p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
-<p >This feature is not suppotred on some modules (firmware v1.07.22082218 or is it type 0 of the firmware) or older</p>
+<p >This feature is not supported on some modules (firmware v1.07.22082218 or is it type 0 of the firmware) or older</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">state</td><td><a class="el" href="class_h_l_k___l_d2410.html#a865f74f467a85eae9bb948373328115ca924d42517495011820d562094f08b385">HLK_LD2410::BluetoothOff</a> / <a class="el" href="class_h_l_k___l_d2410.html#a865f74f467a85eae9bb948373328115ca3b724e5ea765bebf7c19d3a9c6971e5f">HLK_LD2410::BluetoothOn</a></td></tr>
+    <tr><td class="paramname">state</td><td><a class="el" href="class_h_l_k___l_d2410.html#a865f74f467a85eae9bb948373328115ca924d42517495011820d562094f08b385">HLK_LD2410::BluetoothOff</a> / <a class="el" href="class_h_l_k___l_d2410.html#a865f74f467a85eae9bb948373328115ca3b724e5ea765bebf7c19d3a9c6971e5f" title="as in the datasheet example bytes &quot;01 00&quot; - the datasheet text says 0x0100, the example is right">HLK_LD2410::BluetoothOn</a></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>true on sucess</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success</dd></dl>
+
+</div>
+</div>
+<a id="a649b3c491126c2137523c720a5cdb9d2" name="a649b3c491126c2137523c720a5cdb9d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a649b3c491126c2137523c720a5cdb9d2">&#9670;&nbsp;</a></span>setBluetoothPassword()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool HLK_LD2410::setBluetoothPassword </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>password</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sets the Bluetooth password (command 0x00A9) </p>
+<p >The password is used by the phone app to connect over Bluetooth. It may take effect only after <a class="el" href="class_h_l_k___l_d2410.html#a278fbd7777b10464665478edb9e7b9c9" title="Restart the radar sensor">restart()</a>. A factory <a class="el" href="class_h_l_k___l_d2410.html#a11b051c0ca145df1cf9a09072164734d" title="Resets the radar sensor - performs a factory reset to defaults">reset()</a> should restore the default "HiLink" (not verified).</p>
+<p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">password</td><td>exactly 6 printable ASCII characters without spaces (factory default "HiLink")</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success; false without sending anything if the password is not 6 printable characters</dd></dl>
 
 </div>
 </div>
@@ -1660,13 +2522,13 @@ BAUD_460800 </li>
 <p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">maxMovingDistanceGate</td><td>Gate number (0-8)</td></tr>
-    <tr><td class="paramname">maxRestingDistanceGate</td><td>Gate number (2-8)</td></tr>
-    <tr><td class="paramname">noPersonDuration</td><td>noPersonDuration (0-65535 seconds)</td></tr>
+    <tr><td class="paramname">maxMovingDistanceGate</td><td>highest gate for moving targets (2-8)</td></tr>
+    <tr><td class="paramname">maxRestingDistanceGate</td><td>highest gate for stationary targets (2-8)</td></tr>
+    <tr><td class="paramname">noPersonDuration</td><td>time without a target before "no person" is signalled (0-65535 seconds)</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>true on sucess</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success</dd></dl>
 
 </div>
 </div>
@@ -1694,16 +2556,17 @@ BAUD_460800 </li>
 </table>
 </div><div class="memdoc">
 
-<p>Sets the distance resolution for the gares (0.2m/0.75m) </p>
+<p>Sets the distance resolution for the gates (0.2m/0.75m) </p>
 <p >Sends the Set Distance Resolution command to the sensor and waits for reply from the sensor</p>
+<p >The new resolution takes effect after <a class="el" href="class_h_l_k___l_d2410.html#a278fbd7777b10464665478edb9e7b9c9" title="Restart the radar sensor">restart()</a></p>
 <p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">distR</td><td><a class="el" href="class_h_l_k___l_d2410.html#a6eb62dc23e8755c7e99b4a45b3d054d8af7e1c25d035bfa891eec80f80065b957">HLK_LD2410::DR_0_75</a> / <a class="el" href="class_h_l_k___l_d2410.html#a6eb62dc23e8755c7e99b4a45b3d054d8af8177c7160508ffc33a83d99bfc29e42">HLK_LD2410::DR_0_2</a></td></tr>
+    <tr><td class="paramname">distR</td><td><a class="el" href="class_h_l_k___l_d2410.html#a6eb62dc23e8755c7e99b4a45b3d054d8af7e1c25d035bfa891eec80f80065b957" title="0.75 m per gate (factory default)">HLK_LD2410::DR_0_75</a> / <a class="el" href="class_h_l_k___l_d2410.html#a6eb62dc23e8755c7e99b4a45b3d054d8af8177c7160508ffc33a83d99bfc29e42" title="0.2 m per gate">HLK_LD2410::DR_0_2</a></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>true on sucess</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success</dd></dl>
 
 </div>
 </div>
@@ -1731,10 +2594,10 @@ BAUD_460800 </li>
 </table>
 </div><div class="memdoc">
 
-<p>Sets the timeout for waiting for an accknowledgement frame </p>
+<p>Sets the timeout for waiting for an acknowledgement frame </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">timeout</td><td>Time in ms to wait for a response (ACK fame)</td></tr>
+    <tr><td class="paramname">timeout</td><td>Time in ms to wait for a response (ACK frame), default 50 ms</td></tr>
   </table>
   </dd>
 </dl>
@@ -1768,11 +2631,57 @@ BAUD_460800 </li>
 <p>Sets the minimum time between issuing two successive commands to the radar </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">interComDelay</td><td>Time in milliseconds between two successive commands</td></tr>
+    <tr><td class="paramname">interComDelay</td><td>Time in milliseconds between two successive commands, default 0</td></tr>
   </table>
   </dd>
 </dl>
-<p >Some radars are slower in procceing issued comands and have small imput buffers (RD-01)</p>
+<p >Some radars are slower in processing issued commands and have small input buffers (RD-01)</p>
+
+</div>
+</div>
+<a id="a59e29b8f83e9ae8b74aa98c266f2bea0" name="a59e29b8f83e9ae8b74aa98c266f2bea0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a59e29b8f83e9ae8b74aa98c266f2bea0">&#9670;&nbsp;</a></span>setLogger()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void HLK_LD2410::setLogger </td>
+          <td>(</td>
+          <td class="paramtype">Print *&#160;</td>
+          <td class="paramname"><em>out</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="class_h_l_k___l_d2410.html#a8fb3d1023c49f4653edbc155cda9ba8d">LogLevel</a>&#160;</td>
+          <td class="paramname"><em>level</em> = <code><a class="el" href="class_h_l_k___l_d2410.html#a8fb3d1023c49f4653edbc155cda9ba8daf2ea1c2e308ca74d4f1c926498bbab47">LOG_WARN</a></code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sets where the library's log messages go and how much is printed </p>
+<p >Only the messages compiled in (_LOG_LEVEL build flag, default 2 = errors and warnings) can be printed. Default: HLK_LD2410_DEBUG_STREAM (Serial) with LOG_WARN on ESP32 / ESP8266, no logging on other platforms.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">out</td><td>any Print (Serial, Serial2, a display, a buffer...) or nullptr to turn logging off</td></tr>
+    <tr><td class="paramname">level</td><td>the most detailed level to print (LOG_OFF ... LOG_VERBOSE)</td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -1819,14 +2728,14 @@ BAUD_460800 </li>
 <p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">command</td><td>command to be sent (see <a class="el" href="">enum RadarCommand</a>)</td></tr>
-    <tr><td class="paramname">par1</td><td>value for the first parameter</td></tr>
-    <tr><td class="paramname">par2</td><td>value for the second parameter</td></tr>
-    <tr><td class="paramname">par3</td><td>value for the third parameter</td></tr>
+    <tr><td class="paramname">command</td><td>command to be sent (see <a class="el" href="class_h_l_k___l_d2410.html#a0fbe7681645f3d9871cc062537a00348">RadarCommand</a>)</td></tr>
+    <tr><td class="paramname">par0</td><td>value for the first parameter (word 0x0000)</td></tr>
+    <tr><td class="paramname">par1</td><td>value for the second parameter (word 0x0001)</td></tr>
+    <tr><td class="paramname">par2</td><td>value for the third parameter (word 0x0002)</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>true on sucess</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success</dd></dl>
 
 </div>
 </div>
@@ -1875,13 +2784,50 @@ BAUD_460800 </li>
 <p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">distanceGate</td><td>The gate number (0-8)</td></tr>
-    <tr><td class="paramname">distanceGate</td><td>motion sensitivity (0-100)</td></tr>
-    <tr><td class="paramname">distanceGate</td><td>resting sensitivity (0-100)</td></tr>
+    <tr><td class="paramname">distanceGate</td><td>the gate number (0-8) or GATE_ALL (0xFFFF) for all gates</td></tr>
+    <tr><td class="paramname">motionSensitivity</td><td>motion sensitivity (0-100)</td></tr>
+    <tr><td class="paramname">restingSensitivity</td><td>resting sensitivity (0-100)</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>true on sucess</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success</dd></dl>
+
+</div>
+</div>
+<a id="a7c206eb35c019c1173631e74a17f2c1e" name="a7c206eb35c019c1173631e74a17f2c1e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7c206eb35c019c1173631e74a17f2c1e">&#9670;&nbsp;</a></span>startAutoThreshold()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool HLK_LD2410::startAutoThreshold </td>
+          <td>(</td>
+          <td class="paramtype">uint16_t&#160;</td>
+          <td class="paramname"><em>seconds</em> = <code>10</code></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Starts the automatic threshold calibration (command 0x000B, firmware &gt;= 2.44) - UNTESTED on a real module </p>
+<p >The radar measures the background for the given time and sets the sensitivity of every gate. Keep the area empty while it runs and poll <a class="el" href="class_h_l_k___l_d2410.html#a552eb827e2acb54e2c735fce1cbd2a14" title="Returns the state of the automatic threshold calibration (command 0x001B, firmware &gt;= 2....">reqAutoThresholdStatus()</a> until AUTO_THRESHOLD_DONE. The command is not in the Hi-Link datasheets - its format is taken from other libraries.</p>
+<p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">seconds</td><td>measuring time in seconds (default 10)</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>true on success (false also if the firmware does not support the command)</dd></dl>
 
 </div>
 </div>
@@ -1909,7 +2855,7 @@ BAUD_460800 </li>
 </div><div class="memdoc">
 
 <p>Has a stationary target (resting person) been registered by the radar sensor </p>
-<p >Note: returns the data from the last completely received packet (that can be up to 70ms old)</p>
+<p >Note: returns the data from the last completely received packet (the sensor sends one about every 100 ms)</p>
 <dl class="section return"><dt>Returns</dt><dd>stationary target detected true / false</dd></dl>
 
 </div>
@@ -1937,8 +2883,8 @@ BAUD_460800 </li>
 </table>
 </div><div class="memdoc">
 
-<p>Returns the distance to the staionary (sresting) target registered by the radar sensor </p>
-<p >Note: returns the data from the last completely received packet (that can be up to 70ms old)</p>
+<p>Returns the distance to the stationary (resting) target registered by the radar sensor </p>
+<p >Note: returns the data from the last completely received packet (the sensor sends one about every 100 ms)</p>
 <dl class="section return"><dt>Returns</dt><dd>the distance (in cm)</dd></dl>
 
 </div>
@@ -1966,8 +2912,8 @@ BAUD_460800 </li>
 </table>
 </div><div class="memdoc">
 
-<p>Returns the energy of the staionary (resting) target registered by the radar sensor </p>
-<p >Note: returns the data from the last completely received packet (that can be up to 70ms old)</p>
+<p>Returns the energy of the stationary (resting) target registered by the radar sensor </p>
+<p >Note: returns the data from the last completely received packet (the sensor sends one about every 100 ms)</p>
 <dl class="section return"><dt>Returns</dt><dd>energy value (0-100)</dd></dl>
 
 </div>
@@ -1996,8 +2942,8 @@ BAUD_460800 </li>
 </div><div class="memdoc">
 
 <p>Returns data about the targets </p>
-<p >Note: returns the data from the last completely received packet (that can be up to 70ms old)</p>
-<dl class="section return"><dt>Returns</dt><dd>target state: encoded as movingTarget(0/1), stationaryTarget(0/1) existance in the 2 LSB</dd></dl>
+<p >Note: returns the data from the last completely received packet (the sensor sends one about every 100 ms)</p>
+<dl class="section return"><dt>Returns</dt><dd>target state: encoded as movingTarget(0/1), stationaryTarget(0/1) existence in the 2 LSB</dd></dl>
 
 </div>
 </div>
@@ -2028,13 +2974,135 @@ BAUD_460800 </li>
 </div><div class="memdoc">
 
 <p>Sends raw data to the sensor </p>
+<p >Waits until the inter command delay since the previous command has passed, returns when all the bytes are sent</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">data</td><td>pointer to the data buffer</td></tr>
-    <tr><td class="paramname">size</td><td>number of butes to send</td></tr>
+    <tr><td class="paramname">size</td><td>number of bytes to send</td></tr>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<h2 class="groupheader">Member Data Documentation</h2>
+<a id="acfc74ba6c59c4b1442630c4ea909dc48" name="acfc74ba6c59c4b1442630c4ea909dc48"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acfc74ba6c59c4b1442630c4ea909dc48">&#9670;&nbsp;</a></span>ACK_FOOT</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr uint8_t HLK_LD2410::ACK_FOOT = { 0x04, 0x03, 0x02, 0x01 }</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>command and ACK frame footer </p>
+
+</div>
+</div>
+<a id="a03a5658f3d1c71305c3a0bb2c0422285" name="a03a5658f3d1c71305c3a0bb2c0422285"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a03a5658f3d1c71305c3a0bb2c0422285">&#9670;&nbsp;</a></span>ACK_HEAD</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr uint8_t HLK_LD2410::ACK_HEAD = { 0xFD, 0xFC, 0xFB, 0xFA }</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>command and ACK frame header </p>
+
+</div>
+</div>
+<a id="a10fe0fe0ea3b2f3a2a6ecfb6434e8613" name="a10fe0fe0ea3b2f3a2a6ecfb6434e8613"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a10fe0fe0ea3b2f3a2a6ecfb6434e8613">&#9670;&nbsp;</a></span>DAT_FOOT</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr uint8_t HLK_LD2410::DAT_FOOT = { 0xF8, 0xF7, 0xF6, 0xF5 }</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>data frame footer </p>
+
+</div>
+</div>
+<a id="ae3c82d588d233a20196d775c06cd4aa8" name="ae3c82d588d233a20196d775c06cd4aa8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae3c82d588d233a20196d775c06cd4aa8">&#9670;&nbsp;</a></span>DAT_HEAD</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr uint8_t HLK_LD2410::DAT_HEAD = { 0xF4, 0xF3, 0xF2, 0xF1 }</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>data frame header </p>
+
+</div>
+</div>
+<a id="a8e374651f088a37c8ebd77b4def23ad6" name="a8e374651f088a37c8ebd77b4def23ad6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8e374651f088a37c8ebd77b4def23ad6">&#9670;&nbsp;</a></span>GATES</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const int HLK_LD2410::GATES = sizeof(<a class="el" href="struct_h_l_k___l_d2410_1_1_engineering_frame.html#a6d243e72632e17180dd95876d0541573">EngineeringFrame::movementDistanceEnergy</a>)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Number of distance gates reported in engineering mode (gates 0..8) </p>
 
 </div>
 </div>

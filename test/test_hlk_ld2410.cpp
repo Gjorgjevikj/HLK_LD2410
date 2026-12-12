@@ -678,6 +678,14 @@ TEST(enable_config_mode_is_retried) // H-9: the first command is missed
     CHECK(r.radar->enableConfigMode(6)); // the number of attempts can be given
 }
 
+TEST(protocol_version_from_enable_config_ack)
+{
+    Rig r;
+    CHECK_EQ(r.radar->protocolVersion(), 0); // not known yet
+    r.radar->reqParameters();                // enters the configuration mode by itself
+    CHECK_EQ(r.radar->protocolVersion(), 1);
+}
+
 TEST(no_command_is_sent_when_config_mode_fails) // H-9
 {
     Rig r;
@@ -691,11 +699,12 @@ TEST(mute_radar_time_bound) // H-9: attempts x frame timeout, then give up
 {
     Rig r;
     r.sim.mute = true;
+    CHECK_EQ(r.radar->getFrameTimeOut(), 50); // the default
     const unsigned long t0 = millis();
     r.radar->reqFirmwareVersion();
     const unsigned long took = millis() - t0;
-    CHECK(took >= 3 * 120);
-    CHECK(took <= 3 * 120 + 20);
+    CHECK(took >= 3 * 50);
+    CHECK(took <= 3 * 50 + 20);
 }
 
 TEST(streaming_does_not_stretch_the_timeout) // H-9: data frames keep arriving, the ACK never does
@@ -703,6 +712,7 @@ TEST(streaming_does_not_stretch_the_timeout) // H-9: data frames keep arriving, 
     Rig r;
     r.sim.streaming = true;
     r.sim.mute = true;
+    r.radar->setFrameTimeOut(120); // long enough for several data frames
     const unsigned long t0 = millis();
     CHECK(!r.radar->enableConfigMode(1));
     CHECK(millis() - t0 <= 120 + 20); // before: the first data byte restarted the wait
@@ -712,6 +722,7 @@ TEST(data_frames_before_the_ack_are_skipped) // H-9
 {
     Rig r;
     r.sim.streaming = true;
+    r.radar->setFrameTimeOut(120);
     r.sim.ackDelayMs = 70; // a few data frames arrive before the ACK
     R::RadarParameters p = r.radar->reqParameters();
     CHECK_EQ(p.maxDistanceGateN, 8);
@@ -831,7 +842,7 @@ TEST(aux_control_read_rejects_short_ack) // H-7: a successful ACK without the 4 
     CHECK_EQ(a.threshold, 0x42);
 }
 
-TEST(frame_bt_password_and_auto_threshold) // UNTESTED commands: the frames as proposed
+TEST(frame_bt_password_and_auto_threshold) // auto threshold is UNTESTED on a real module: the frames as proposed
 {
     Rig r;
     CHECK_BYTES(r.commandBytes([](R& x) { x.setBluetoothPassword("HiLink"); }),

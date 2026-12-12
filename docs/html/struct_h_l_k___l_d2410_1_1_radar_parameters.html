@@ -14,6 +14,7 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="extra.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -21,9 +22,9 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
-  <td id="projectlogo"><img alt="Logo" src="Military_(4).png"/></td>
+  <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">HLK_LD2410<span id="projectnumber">&#160;0.9.3</span>
+   <div id="projectname">HLK_LD2410<span id="projectnumber">&#160;0.9.5</span>
    </div>
    <div id="projectbrief">Arduino library for the Hi-Link HLK-LD2410 radar sensor</div>
   </td>
@@ -68,7 +69,7 @@ $(document).ready(function(){initNavTree('struct_h_l_k___l_d2410_1_1_radar_param
 </div><!--header-->
 <div class="contents">
 
-<p>struct representing the parameters of the radar sensor (#gates, motionSensitivity and StaticSensitivity per gate, noPersonDuration)  
+<p>struct representing the parameters of the radar sensor (highest gates, sensitivity per gate, no-person duration)  
  <a href="struct_h_l_k___l_d2410_1_1_radar_parameters.html#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="_h_l_k___l_d2410_8h_source.html">HLK_LD2410.h</a>&gt;</code></p>
@@ -76,20 +77,26 @@ $(document).ready(function(){initNavTree('struct_h_l_k___l_d2410_1_1_radar_param
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a433e7866a0c4bb5fc7217ee27ef5e773"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_radar_parameters.html#a433e7866a0c4bb5fc7217ee27ef5e773">maxDistanceGateN</a></td></tr>
+<tr class="memdesc:a433e7866a0c4bb5fc7217ee27ef5e773"><td class="mdescLeft">&#160;</td><td class="mdescRight">highest gate of the module (8); byte 12  <a href="struct_h_l_k___l_d2410_1_1_radar_parameters.html#a433e7866a0c4bb5fc7217ee27ef5e773">More...</a><br /></td></tr>
 <tr class="separator:a433e7866a0c4bb5fc7217ee27ef5e773"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad99b910385d85b173881717a074343ad"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_radar_parameters.html#ad99b910385d85b173881717a074343ad">maxMovingDistanceGateN</a></td></tr>
+<tr class="memdesc:ad99b910385d85b173881717a074343ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">highest gate used for moving targets; byte 13  <a href="struct_h_l_k___l_d2410_1_1_radar_parameters.html#ad99b910385d85b173881717a074343ad">More...</a><br /></td></tr>
 <tr class="separator:ad99b910385d85b173881717a074343ad"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2e146fd75458745ffdf3ffd2e9cb00af"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_radar_parameters.html#a2e146fd75458745ffdf3ffd2e9cb00af">maxStaticDistanceGateN</a></td></tr>
+<tr class="memdesc:a2e146fd75458745ffdf3ffd2e9cb00af"><td class="mdescLeft">&#160;</td><td class="mdescRight">highest gate used for stationary targets; byte 14  <a href="struct_h_l_k___l_d2410_1_1_radar_parameters.html#a2e146fd75458745ffdf3ffd2e9cb00af">More...</a><br /></td></tr>
 <tr class="separator:a2e146fd75458745ffdf3ffd2e9cb00af"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a52e82c86682ed47f58c948afe1d9e703"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_radar_parameters.html#a52e82c86682ed47f58c948afe1d9e703">motionSensitivityDistanceGate</a> [9]</td></tr>
+<tr class="memdesc:a52e82c86682ed47f58c948afe1d9e703"><td class="mdescLeft">&#160;</td><td class="mdescRight">sensitivity (0-100) for moving targets per gate; bytes 15-23  <a href="struct_h_l_k___l_d2410_1_1_radar_parameters.html#a52e82c86682ed47f58c948afe1d9e703">More...</a><br /></td></tr>
 <tr class="separator:a52e82c86682ed47f58c948afe1d9e703"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1b36688147fab2c37fb1a24214429077"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_radar_parameters.html#a1b36688147fab2c37fb1a24214429077">restSensitivityDistanceGate</a> [9]</td></tr>
+<tr class="memdesc:a1b36688147fab2c37fb1a24214429077"><td class="mdescLeft">&#160;</td><td class="mdescRight">sensitivity (0-100) for stationary targets per gate; bytes 24-32  <a href="struct_h_l_k___l_d2410_1_1_radar_parameters.html#a1b36688147fab2c37fb1a24214429077">More...</a><br /></td></tr>
 <tr class="separator:a1b36688147fab2c37fb1a24214429077"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a73ef4b2a6ed2a274c1d946c7083db653"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_h_l_k___l_d2410_1_1_radar_parameters.html#a73ef4b2a6ed2a274c1d946c7083db653">noPersonDuration</a></td></tr>
+<tr class="memdesc:a73ef4b2a6ed2a274c1d946c7083db653"><td class="mdescLeft">&#160;</td><td class="mdescRight">seconds without a target before "no person" is signalled; bytes 33-34  <a href="struct_h_l_k___l_d2410_1_1_radar_parameters.html#a73ef4b2a6ed2a274c1d946c7083db653">More...</a><br /></td></tr>
 <tr class="separator:a73ef4b2a6ed2a274c1d946c7083db653"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p >struct representing the parameters of the radar sensor (#gates, motionSensitivity and StaticSensitivity per gate, noPersonDuration) </p>
+<div class="textblock"><p >struct representing the parameters of the radar sensor (highest gates, sensitivity per gate, no-person duration) </p>
 </div><h2 class="groupheader">Member Data Documentation</h2>
 <a id="a433e7866a0c4bb5fc7217ee27ef5e773" name="a433e7866a0c4bb5fc7217ee27ef5e773"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a433e7866a0c4bb5fc7217ee27ef5e773">&#9670;&nbsp;</a></span>maxDistanceGateN</h2>
@@ -102,6 +109,8 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>highest gate of the module (8); byte 12 </p>
 
 </div>
 </div>
@@ -117,6 +126,8 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>highest gate used for moving targets; byte 13 </p>
+
 </div>
 </div>
 <a id="a2e146fd75458745ffdf3ffd2e9cb00af" name="a2e146fd75458745ffdf3ffd2e9cb00af"></a>
@@ -130,6 +141,8 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>highest gate used for stationary targets; byte 14 </p>
 
 </div>
 </div>
@@ -145,6 +158,8 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>sensitivity (0-100) for moving targets per gate; bytes 15-23 </p>
+
 </div>
 </div>
 <a id="a73ef4b2a6ed2a274c1d946c7083db653" name="a73ef4b2a6ed2a274c1d946c7083db653"></a>
@@ -159,6 +174,8 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>seconds without a target before "no person" is signalled; bytes 33-34 </p>
+
 </div>
 </div>
 <a id="a1b36688147fab2c37fb1a24214429077" name="a1b36688147fab2c37fb1a24214429077"></a>
@@ -172,6 +189,8 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>sensitivity (0-100) for stationary targets per gate; bytes 24-32 </p>
 
 </div>
 </div>

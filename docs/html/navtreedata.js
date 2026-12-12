@@ -25,6 +25,39 @@
 var NAVTREE =
 [
   [ "HLK_LD2410", "index.html", [
+    [ "Contents", "index.html#autotoc_md3", null ],
+    [ "Installation", "index.html#autotoc_md4", null ],
+    [ "Wiring", "index.html#autotoc_md5", [
+      [ "A bit of history", "index.html#autotoc_md1", null ],
+      [ "Protocol documents", "index.html#autotoc_md2", null ],
+      [ "HLK-LD2410B", "index.html#autotoc_md6", null ],
+      [ "HLK-LD2410C", "index.html#autotoc_md7", null ],
+      [ "Ai-Thinker RD-01", "index.html#autotoc_md8", null ]
+    ] ],
+    [ "Quick start", "index.html#autotoc_md9", [
+      [ "Engineering mode", "index.html#autotoc_md10", null ],
+      [ "Changing the settings", "index.html#autotoc_md11", null ],
+      [ "Examples", "index.html#autotoc_md12", null ]
+    ] ],
+    [ "How it works", "index.html#autotoc_md13", [
+      [ "Data frames", "index.html#autotoc_md14", null ],
+      [ "Distance gates and sensitivity", "index.html#autotoc_md15", null ],
+      [ "Configuration mode", "index.html#autotoc_md16", null ],
+      [ "Timing and the RD-01", "index.html#autotoc_md17", null ],
+      [ "Light-assisted OUT pin", "index.html#autotoc_md18", null ],
+      [ "Log messages", "index.html#autotoc_md19", null ],
+      [ "Limitations", "index.html#autotoc_md20", null ]
+    ] ],
+    [ "API summary", "index.html#autotoc_md21", [
+      [ "Setup and reading", "index.html#autotoc_md22", null ],
+      [ "Target data", "index.html#autotoc_md23", null ],
+      [ "Engineering data", "index.html#autotoc_md24", null ],
+      [ "Configuration", "index.html#autotoc_md25", null ],
+      [ "Module", "index.html#autotoc_md26", null ],
+      [ "Library settings", "index.html#autotoc_md27", null ]
+    ] ],
+    [ "History of changes", "index.html#autotoc_md28", null ],
+    [ "License", "index.html#autotoc_md29", null ],
     [ "Classes", "annotated.html", [
       [ "Class List", "annotated.html", "annotated_dup" ],
       [ "Class Index", "classes.html", null ],
@@ -49,7 +82,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "_h_l_k___l_d2410_8cpp.html",
-"struct_h_l_k___l_d2410_1_1_radar_parameters.html#a2e146fd75458745ffdf3ffd2e9cb00af"
+"struct_h_l_k___l_d2410_1_1_a_c_kframe_distance_resolution.html#a541b3be336408719beb31e52bcf55446"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

@@ -5,7 +5,9 @@
     2. changes the maximum gates, the no-person duration and the sensitivity of gate 3
     3. reads them back to verify the change
     4. restarts the radar and reads them again to verify that they were saved
-    5. restores the original values (set RESTORE_ORIGINAL to 0 to keep the new ones)
+    5. performs a FACTORY RESET of the radar (RESET_DEFAULTS 1): all the settings return to their defaults.
+       To restore the original values instead set RESET_DEFAULTS to 0 and uncomment RESTORE_ORIGINAL,
+       to keep the new values set only RESET_DEFAULTS to 0
 
     Wiring: LD2410 TX -> RADAR_RX_PIN, LD2410 RX -> RADAR_TX_PIN, 5V, GND.
 */

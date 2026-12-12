@@ -18,7 +18,6 @@ jobs:
               source-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
           libraries: |
             - source-path: ./
-            - source-url: https://github.com/Gjorgjevikj/yaPushButton.git  # used by examples/esp32_ld2410_test
           sketch-paths: |
             - examples
           enable-warnings-report: true

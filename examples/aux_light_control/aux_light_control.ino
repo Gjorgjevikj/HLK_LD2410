@@ -27,10 +27,12 @@
 #define RADAR_RX_PIN 26  // ESP32 pin connected to the radar TX
 #define RADAR_TX_PIN 27  // ESP32 pin connected to the radar RX
 #define OUT_SENSE_PIN -1 // ESP32 pin connected to the radar OUT pin (-1 = not connected)
+#define LIGHT_CONTROL_MOVEMENT_PIN 22 // will flash on moving target
+#define LIGHT_CONTROL_STATIONARY_PIN 2 // will flash on close stationary target
 
 // the configuration to set
 const HLK_LD2410::LightControl LIGHT_MODE = HLK_LD2410::LIGHT_BELOW_THRESHOLD; // OUT only when dark
-const uint8_t LIGHT_THRESHOLD = 0x60;                                         // 0..255
+const uint8_t LIGHT_THRESHOLD = 0x60;                                          // 0..255
 const HLK_LD2410::OutDefault OUT_DEFAULT = HLK_LD2410::OUT_DEFAULT_LOW;        // OUT high on presence
 
 HLK_LD2410 radar;
@@ -81,10 +83,29 @@ void setup()
 {
     Serial.begin(115200);
     Serial1.begin(256000, SERIAL_8N1, RADAR_RX_PIN, RADAR_TX_PIN);
+    pinMode(LIGHT_CONTROL_MOVEMENT_PIN, OUTPUT);
+    pinMode(LIGHT_CONTROL_STATIONARY_PIN, OUTPUT);
+    // pinMode(4, OUTPUT);
+    // pinMode(15, OUTPUT);
+    // digitalWrite(4, LOW);
+    // digitalWrite(15, LOW);
+
     radar.begin(Serial1);
     if (OUT_SENSE_PIN >= 0)
         pinMode(OUT_SENSE_PIN, INPUT);
-    delay(500);
+    for(int i = 0; i<2; i++)
+    {
+        digitalWrite(LIGHT_CONTROL_MOVEMENT_PIN, HIGH);
+        digitalWrite(LIGHT_CONTROL_STATIONARY_PIN, HIGH);
+        delay(200);
+        digitalWrite(LIGHT_CONTROL_MOVEMENT_PIN, LOW);
+        digitalWrite(LIGHT_CONTROL_STATIONARY_PIN, LOW);
+        delay(200);
+    }
+    analogWriteFrequency(16, 5000);
+    analogWriteResolution(16, 8);
+    delay(200);
+
     Serial.println("\nLD2410B light-assisted OUT control");
     configure(LIGHT_MODE, LIGHT_THRESHOLD, OUT_DEFAULT);
 }
@@ -110,7 +131,13 @@ void loop()
     Serial.printf("light %3u  OUT reported %-6s", radar.lightLevel(), radar.outPinState() ? "person" : "none");
     if (OUT_SENSE_PIN >= 0)
         Serial.printf("  OUT pin %s", digitalRead(OUT_SENSE_PIN) ? "HIGH" : "low ");
+    bool movement = radar.movingTarget();
+    int distance = radar.detectionDistance();
     Serial.printf("  target %s%s  distance %u cm\n",
-        radar.movingTarget() ? "moving " : "", radar.stationaryTarget() ? "stationary" : "",
-        radar.detectionDistance());
+        movement ? "moving " : "", radar.stationaryTarget() ? "stationary" : "",
+        distance);
+
+    digitalWrite(LIGHT_CONTROL_MOVEMENT_PIN, movement);
+    int intensity=constrain(255-distance*2,0,255);
+    analogWrite(LIGHT_CONTROL_STATIONARY_PIN,intensity);
 }

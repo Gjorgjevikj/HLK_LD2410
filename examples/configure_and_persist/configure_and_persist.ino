@@ -14,7 +14,8 @@
 #define RADAR_RX_PIN 26 // ESP32 pin connected to the radar TX
 #define RADAR_TX_PIN 27 // ESP32 pin connected to the radar RX
 
-#define RESTORE_ORIGINAL 1
+//#define RESTORE_ORIGINAL 1
+#define RESET_DEFAULTS 1
 #define TEST_GATE 3
 
 HLK_LD2410 radar;
@@ -78,12 +79,28 @@ void setup()
     printParameters("After restart:", p);
     Serial.println(matches(p, newGate, newDuration, newSens) ? "Persist: OK" : "Persist: MISMATCH");
 
-#if RESTORE_ORIGINAL
+#if RESET_DEFAULTS
+    // 5. reset defaults
+    ok = radar.reset();
+    if(ok)
+    {
+        delay(500);
+        ok = radar.restart();
+        Serial.println(ok ? "Default values restored." : "Restoring defaults FAILED.");
+        delay(2000);
+        p = radar.reqParameters();
+        printParameters("After restart:", p);
+    }
+    else
+        Serial.println("Reset FAILED.");
+#elif RESTORE_ORIGINAL
     // 5. restore
     ok = radar.setDistanceAndDuration(orig.maxMovingDistanceGateN, orig.maxStaticDistanceGateN, orig.noPersonDuration);
     ok = radar.setSensitivity(TEST_GATE, orig.motionSensitivityDistanceGate[TEST_GATE], orig.restSensitivityDistanceGate[TEST_GATE]) && ok;
     Serial.println(ok ? "Original values restored." : "Restoring the original values FAILED.");
 #endif
+
+
 }
 
 void loop()

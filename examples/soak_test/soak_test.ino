@@ -82,6 +82,9 @@ void report(const char* title)
         st.cfgCycles, st.cfgFail, st.cfgMismatch);
 }
 
+#define INTER_COMMAND_DELAY_MS 100 // pause between configuration commands
+#define ACK_TIMEOUT_MS 250         // the RD-01 may answer slower than the LD2410
+
 void setup()
 {
     Serial.begin(115200);
@@ -89,6 +92,12 @@ void setup()
     Serial1.begin(256000, SERIAL_8N1, RADAR_RX_PIN, RADAR_TX_PIN);
     radar.begin(Serial1);
     delay(1000);
+
+    radar.setFrameTimeOut(ACK_TIMEOUT_MS);
+    delay(200);
+    radar.setInterCommandDelay(INTER_COMMAND_DELAY_MS);
+    delay(2000);
+
 #if USE_ENGINEERING_MODE
     if (!radar.enableEngineeringMode())
         Serial.println("# enabling engineering mode failed");

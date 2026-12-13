@@ -7,7 +7,9 @@
       bad         implausible frames (state > 3, energy > 100, gate counts > 8): should stay 0,
                   the library drops the corrupted frames
       gaps        intervals without frames longer than GAP_MS (lost frames)
-      bytes       bytes received in loop() vs. bytes in the counted frames (the difference was discarded)
+      bytes       bytes returned by read() in loop() vs. bytes in the frames completed there (the difference was discarded)
+      inCfg       data frames completed while a config command waited for its ACK: counted as frames, but their
+                  bytes were read inside the command, not by read(), so they are left out of the byte comparison
     Every CONFIG_CYCLE_MS it runs a config cycle: read the parameters, write the same values back,
     read again and compare. The time spent in config mode is excluded from the gap statistics.
     A report is printed every REPORT_MS and a PASS / FAIL summary at the end.
@@ -32,7 +34,7 @@ HLK_LD2410 radar;
 
 struct Stats
 {
-    unsigned long frames, basic, engineering, unknown, bad, gaps;
+    unsigned long frames, basic, engineering, unknown, bad, gaps, inCfg;
     unsigned long maxGapMs;
     unsigned long long bytesRead, bytesInFrames;
     unsigned long cfgCycles, cfgFail, cfgMismatch;
@@ -56,6 +58,24 @@ bool plausible(HLK_LD2410::FrameType ft)
     return true;
 }
 
+// counts the last data frame; its bytes only if read() returned them
+void countFrame(bool bytesFromRead)
+{
+    HLK_LD2410::FrameType ft = radar.frameType();
+    if (ft != HLK_LD2410::BASIC_DATA && ft != HLK_LD2410::ENGINEERING_DATA)
+    {
+        if (ft != HLK_LD2410::ACK_FRAME)
+            st.unknown++;
+        return;
+    }
+    st.frames++;
+    uint16_t len = ft == HLK_LD2410::BASIC_DATA ? BASIC_FRAME_LEN : ENGINEERING_FRAME_LEN;
+    if (ft == HLK_LD2410::BASIC_DATA) st.basic++; else st.engineering++;
+    if (bytesFromRead) st.bytesInFrames += len; else st.inCfg++;
+    if (!plausible(ft))
+        st.bad++;
+}
+
 void configCycle()
 {
     st.cfgCycles++;
@@ -70,15 +90,20 @@ void configCycle()
 #if USE_ENGINEERING_MODE
     radar.enableEngineeringMode(); // make sure the radar is still in engineering mode
 #endif
+    if (radar.frameStartMillis() != lastFrameTS) // a data frame came in while a command waited for its ACK
+    {
+        lastFrameTS = radar.frameStartMillis();
+        countFrame(false);
+    }
     lastFrameAt = millis(); // the config time does not count as a gap
 }
 
 void report(const char* title)
 {
     Serial.printf("%s t=%lus frames=%lu (basic %lu, eng %lu) unknown=%lu bad=%lu gaps=%lu maxGap=%lums "
-        "bytes=%llu inFrames=%llu discarded=%lld cfg=%lu fail=%lu mismatch=%lu\n",
+        "bytes=%llu inFrames=%llu discarded=%lld inCfg=%lu cfg=%lu fail=%lu mismatch=%lu\n",
         title, (millis() - startMs) / 1000, st.frames, st.basic, st.engineering, st.unknown, st.bad,
-        st.gaps, st.maxGapMs, st.bytesRead, st.bytesInFrames, (long long)(st.bytesRead - st.bytesInFrames),
+        st.gaps, st.maxGapMs, st.bytesRead, st.bytesInFrames, (long long)(st.bytesRead - st.bytesInFrames), st.inCfg,
         st.cfgCycles, st.cfgFail, st.cfgMismatch);
 }
 
@@ -118,21 +143,11 @@ void loop()
     if (radar.frameStartMillis() != lastFrameTS)
     {
         lastFrameTS = radar.frameStartMillis();
-        HLK_LD2410::FrameType ft = radar.frameType();
-        if (ft == HLK_LD2410::BASIC_DATA || ft == HLK_LD2410::ENGINEERING_DATA)
-        {
-            st.frames++;
-            if (ft == HLK_LD2410::BASIC_DATA) { st.basic++; st.bytesInFrames += BASIC_FRAME_LEN; }
-            else { st.engineering++; st.bytesInFrames += ENGINEERING_FRAME_LEN; }
-            if (!plausible(ft))
-                st.bad++;
-            unsigned long gap = now - lastFrameAt;
-            if (gap > st.maxGapMs) st.maxGapMs = gap;
-            if (gap > GAP_MS) st.gaps++;
-            lastFrameAt = now;
-        }
-        else if (ft != HLK_LD2410::ACK_FRAME)
-            st.unknown++;
+        countFrame(true);
+        unsigned long gap = now - lastFrameAt;
+        if (gap > st.maxGapMs) st.maxGapMs = gap;
+        if (gap > GAP_MS) st.gaps++;
+        lastFrameAt = now;
     }
 
     if (now - lastCfg >= CONFIG_CYCLE_MS)

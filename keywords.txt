@@ -71,6 +71,7 @@ reqAutoThresholdStatus	KEYWORD2
 reqMacAddress	KEYWORD2
 read	KEYWORD2
 frameStartMillis	KEYWORD2
+ackMillis	KEYWORD2
 frameType	KEYWORD2
 hasTargetData	KEYWORD2
 hasEngineeringData	KEYWORD2

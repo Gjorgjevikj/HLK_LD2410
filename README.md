@@ -259,11 +259,15 @@ As delivered, the page has no login and the own network has no password, so anyo
 
 ### Data frames
 
-The radar continuously sends a data frame about every 100 ms: 23 bytes in basic mode, 45 bytes in engineering mode. `read()` takes the bytes that have arrived, puts the frames together and returns immediately. Every frame is checked (header, length, type, inner markers and footer). A damaged frame is dropped and the parser continues from the next header.
+The radar continuously sends a data frame about every 100 ms: 23 bytes in basic mode, 45 bytes in engineering mode. `read()` takes the bytes that have arrived into a circular buffer of 128 bytes, finds the frames there and returns immediately. Every frame is checked (header, length, type, inner markers and footer). A damaged frame is dropped and the search goes on from its next byte, so a valid frame behind it is not lost.
 
-The getters, such as `movingTarget()` and `detectionDistance()`, return the data of the **last complete frame**. They send nothing to the radar. `frameStartMillis()` changes when a new frame arrives, and it is also the timestamp of the data.
+A valid frame is copied into a buffer of its own: data frames into one, ACK frames into another. The getters, such as `movingTarget()` and `detectionDistance()`, return the data of the **last data frame**. They send nothing to the radar.
 
-Only the last frame is kept. If `loop()` can be busy for longer, make the receive buffer larger with `Serial1.setRxBufferSize(1024)` before `Serial1.begin()`.
+`frameStartMillis()` is the `millis()` at which `read()` completed the last data frame. It changes with every new data frame, so compare it with the previous value to detect new data, and use it for the age of the data. Do not use the return value of `read()` for this: a frame can also be completed from bytes taken earlier.
+
+Only the last frame is kept. If `loop()` can be busy for longer, make the receive buffer larger with `Serial1.setRxBufferSize(1024)` before `Serial1.begin()`. The buffers of the library do not help here: they are filled only when `read()` is called.
+
+The size of the buffers can be changed with build flags (the same for the sketch and the library, see [Log messages](#log-messages)): `HLK_LD2410_RING_SIZE` (128, a power of 2) and `HLK_LD2410_MAX_FRAME`, the longest accepted frame (64).
 
 ### Distance gates and sensitivity
 
@@ -288,7 +292,7 @@ The configuration functions do this for you: they enter configuration mode, send
 
 These functions **block** until the ACK arrives or the timeout expires (50 ms by default). Entering configuration mode is tried up to 3 times, because the radar sometimes misses the command while it is reporting.
 
-After a command the last frame is the ACK, so the getters return 0 until the next data frame. Check `hasTargetData()` or `hasEngineeringData()` to tell this apart from "no target".
+The ACK frames have their own buffer, so during and after a command the getters go on returning the last target data, and `frameStartMillis()` does not change. If the radar stays in configuration mode, that data gets old: check `millis() - radar.frameStartMillis()` when the age matters. After `restart()` there is no target data until the first new frame: `hasTargetData()` is `false`. `ackMillis()` is the time of the last ACK.
 
 A new baud rate, a new distance resolution and a factory reset take effect after `restart()`. After a change of the baud rate start the UART again at the new speed.
 
@@ -321,6 +325,7 @@ radar.setAuxControl(HLK_LD2410::LIGHT_BELOW_THRESHOLD, 0x60); // only when dark
 
 To choose the threshold, read `lightLevel()` in engineering mode.
 
+<a name="log-messages"></a>
 ### Log messages
 
 The library prints errors and warnings to `Serial`. Change it with `setLogger()`:
@@ -350,11 +355,12 @@ All the types and constants belong to the class, for example `HLK_LD2410::BAUD_1
 | Function | Description |
 |---|---|
 | `bool begin(Stream& uart)` | Connects the object to an already started UART. Sends nothing, always returns `true` |
-| `int read()` | Processes the received bytes, returns their number. Call it often |
-| `bool hasTargetData()` | The last frame is a data frame, the target getters are valid |
-| `bool hasEngineeringData()` | The last frame is an engineering frame, the per-gate getters are valid |
-| `unsigned long frameStartMillis()` | `millis()` at the start of the last frame |
-| `FrameType frameType()` | `BASIC_DATA`, `ENGINEERING_DATA`, `ACK_FRAME` or `UNKNOWN_FRAME` |
+| `int read()` | Processes the received bytes, returns the number taken from the UART. Call it often |
+| `bool hasTargetData()` | A data frame has been received, the target getters are valid |
+| `bool hasEngineeringData()` | The last data frame is an engineering frame, the per-gate getters are valid |
+| `unsigned long frameStartMillis()` | `millis()` when the last data frame was received, 0 before the first |
+| `unsigned long ackMillis()` | `millis()` when the last ACK frame was received, 0 before the first |
+| `FrameType frameType()` | Type of the last data frame: `BASIC_DATA`, `ENGINEERING_DATA`, or `UNKNOWN_FRAME` before the first |
 
 ### Target data
 
@@ -431,6 +437,7 @@ The functions that return `bool` return `true` if the radar confirmed the comman
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.1.0 | 13.12.2026 | Frames are read in blocks through a circular buffer, and the last data frame and the last ACK are kept in separate buffers. Changed behaviour: the getters keep the target data during configuration commands; `frameType()` describes the last data frame and never returns `ACK_FRAME`; `frameStartMillis()` is the time the data frame was completed and is not changed by ACKs; the new `ackMillis()` gives the time of the last ACK; after `restart()` there is no old target data. `RECEIVE_BUFFER_SIZE` is replaced by the build flags `HLK_LD2410_RING_SIZE` and `HLK_LD2410_MAX_FRAME`; ACKs longer than 64 bytes are rejected. The example `ack_timing` uses `ackMillis()`; `soak_test` counts the data frames that arrive during configuration commands separately |
 | 1.0.0 | 13.12.2026 | New example `radar_web`: web interface hosted on the ESP32. No changes in the library functions |
 | 0.9.5 | 12.12.2026 | New frame parser that checks every frame and recovers from damaged ones. Light level, OUT pin state and light-assisted control, Bluetooth password, automatic threshold calibration (untested), protocol version. Run-time logger. ACKs matched to their command, retries when entering configuration mode, pause between commands set per object. Default ACK timeout 50 ms (was 120 ms). New examples and automated tests |
 | 0.9.3 | 31.01.2024 | Changes in low level reading, timing between commands to support the RD-01 |

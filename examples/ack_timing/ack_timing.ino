@@ -199,7 +199,7 @@ Result issue(Command& c, unsigned long timeout = LONG_TIMEOUT_MS)
         frame[n++] = i;
 
     radar.read(); // process what has been received until now
-    const unsigned long previousFrame = radar.frameStartMillis();
+    const unsigned long previousAck = radar.ackMillis();
     radar.write(frame, n); // waits for the inter-command delay and returns when the last byte has been sent
     const unsigned long sentAt = micros();
     while (micros() - sentAt < timeout * 1000UL)
@@ -209,8 +209,8 @@ Result issue(Command& c, unsigned long timeout = LONG_TIMEOUT_MS)
             yield();
             continue;
         }
-        if (radar.frameType() != HLK_LD2410::ACK_FRAME || radar.frameStartMillis() == previousFrame)
-            continue; // no new ACK frame yet
+        if (radar.ackMillis() == previousAck)
+            continue; // no new ACK frame yet (data frames have their own buffer)
         const unsigned long us = micros() - sentAt;
         if (!radar.commandAccknowledged(c.cmd, true, true)) // checks the command word and the status
             return REJECTED;

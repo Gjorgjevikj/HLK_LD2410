@@ -128,6 +128,7 @@ var class_h_l_k___l_d2410 =
     [ "_dumpCurrentFrame", "class_h_l_k___l_d2410.html#ae4d139f9b8cf89791e912486da2a4f07", null ],
     [ "_dumpLastFrame", "class_h_l_k___l_d2410.html#a900269870164c4772ea58df3a59e6fb1", null ],
     [ "_dumpLastFrame", "class_h_l_k___l_d2410.html#a545e06437bbbcb5d26a543b2641f5634", null ],
+    [ "ackMillis", "class_h_l_k___l_d2410.html#ac7959f287a81845b29c6b37710df9632", null ],
     [ "begin", "class_h_l_k___l_d2410.html#a9d3d32062d49f4e7f319e4c0c37f65d4", null ],
     [ "commandAccknowledged", "class_h_l_k___l_d2410.html#a0ad13fd2e596227a347ef5d6b3b7420d", null ],
     [ "detectionDistance", "class_h_l_k___l_d2410.html#a087f94e3a81e72cda47118c194fcac5d", null ],

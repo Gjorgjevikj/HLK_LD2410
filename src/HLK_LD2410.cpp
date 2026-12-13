@@ -6,7 +6,8 @@ constexpr uint8_t HLK_LD2410::DAT_FOOT[4];
 constexpr uint8_t HLK_LD2410::ACK_HEAD[4];
 constexpr uint8_t HLK_LD2410::ACK_FOOT[4];
 
-HLK_LD2410::HLK_LD2410() : radarUART(nullptr), frameTimeOut(50), interCommandDelay(0), lastCommandIssuedAt(0),
+HLK_LD2410::HLK_LD2410() : radarUART(nullptr), dataFrameTS(0), ackFrameTS(0), lastFillTS(0),
+    frameTimeOut(50), interCommandDelay(0), lastCommandIssuedAt(0),
 #if defined(ARDUINO_ARCH_ESP32) || defined(ARDUINO_ARCH_ESP8266) || defined(ESP32) || defined(ESP8266)
     logOut(&HLK_LD2410_DEBUG_STREAM), logLevel(LOG_WARN) // as before: warnings on Serial
 #else
@@ -17,151 +18,133 @@ HLK_LD2410::HLK_LD2410() : radarUART(nullptr), frameTimeOut(50), interCommandDel
     init();
 }
 
+// empties the circular buffer and forgets the last frames - the times are kept, so a sketch comparing
+// frameStartMillis() does not take the change for a new frame (the type of the empty data buffer is UNKNOWN_FRAME)
 void HLK_LD2410::init()
 {
-    inConfigMode = inFrame = frameReady = false;
-    receivedFrameLen = currentFrameIndex = 0;
-    pendingPos = pendingLen = 0;
-    bufferLastFrame = receiveBuffer[1];
-    bufferCurrentFrame = receiveBuffer[0];
+    inConfigMode = false;
+    ringHead = ringTail = 0;
+    memset(lastData, 0, sizeof(lastData));
+    memset(lastAck, 0, sizeof(lastAck));
 }
 
 bool HLK_LD2410::begin(Stream& rStream)
 {
     radarUART = &rStream;
+    ringHead = ringTail = 0; // bytes of another stream are not continued
     return true;
 }
 
-//swap reading buffers: the just completed frame becomes the last frame,
-//the buffer of the previous last frame is reused for the next frame
-void HLK_LD2410::swapBuffers()
+// takes the available bytes from the UART into the circular buffer, in at most two blocks (up to the end of the buffer
+// and from its beginning); asks readBytes() only for bytes that are already available, so it never waits
+int HLK_LD2410::fillRing()
 {
-    uint8_t* tmp = bufferLastFrame;
-    bufferLastFrame = bufferCurrentFrame;
-    receivedFrameLen = currentFrameIndex;
-    lastFrameStartTS = currentFrameStartTS;
-    bufferCurrentFrame = tmp;
-    currentFrameIndex = 0;
+    const int avail = radarUART->available();
+    if (avail <= 0)
+        return 0;
+    const unsigned room = HLK_LD2410_RING_SIZE - ringCount();
+    const unsigned n = static_cast<unsigned>(avail) < room ? static_cast<unsigned>(avail) : room;
+    if (n == 0)
+        return 0;
+    const unsigned at = ringHead & (HLK_LD2410_RING_SIZE - 1);
+    const unsigned first = n < HLK_LD2410_RING_SIZE - at ? n : HLK_LD2410_RING_SIZE - at;
+    size_t got = radarUART->readBytes(ring + at, first);
+    if (got == first && n > first)
+        got += radarUART->readBytes(ring, n - first);
+    ringHead += static_cast<uint16_t>(got);
+    if (got)
+        lastFillTS = millis();
+    return static_cast<int>(got);
 }
 
-// reads all available bytes (first the ones left over from a rejected frame, then the UART) and
-// feeds them to the frame parser; when a valid frame is completed the buffers are swapped,
-// so the completed frame is in bufferLastFrame and frameReady is set
+// checks the possible frame at the tail (its first byte is 0xF4 or 0xFD) with the rules of the protocol:
+// the 4-byte header, then a data frame type with its fixed length or an ACK frame that fits in the ACK buffer,
+// then (complete frame) the inner markers 0xAA, 0x55, 0x00 of data frames and the footer
+// returns 1 valid (len = total length), 0 more bytes are needed, -1 not a frame, -2 a complete frame that is not valid
+int8_t HLK_LD2410::checkFrame(uint16_t& len) const
+{
+    const unsigned n = ringCount();
+    const bool data = ringAt(0) == DAT_HEAD[0];
+    const uint8_t* head = data ? DAT_HEAD : ACK_HEAD;
+    for (unsigned i = 1; i < 4 && i < n; i++)
+        if (ringAt(i) != head[i])
+            return -1;
+    if (n < 7)
+        return 0;
+    const uint16_t dl = ringAt(4) | (ringAt(5) << 8);
+    if (data ? !((ringAt(6) == BASIC_DATA && dl == 0x0D) || (ringAt(6) == ENGINEERING_DATA && dl == 0x23))
+             : dl + 10 > HLK_LD2410_MAX_FRAME)
+        return -1;
+    const uint16_t total = dl + 10;
+    if (n < total)
+        return 0;
+    if (data && !(ringAt(7) == 0xAA && ringAt(dl + 4) == 0x55 && ringAt(dl + 5) == 0x00))
+        return -2;
+    const uint8_t* foot = data ? DAT_FOOT : ACK_FOOT;
+    for (unsigned i = 0; i < 4; i++)
+        if (ringAt(dl + 6 + i) != foot[i])
+            return -2;
+    len = total;
+    return 1;
+}
+
+// the frame parser: skips the bytes that cannot start a frame, drops only the first byte of a rejected frame
+// (the frame being searched for may start inside it - a byte was lost or the frame was cut off), and copies a valid
+// frame into the data or the ACK buffer; every rejection removes at least one byte, so it always ends
+HLK_LD2410::FrameReady HLK_LD2410::nextFrame()
+{
+    while (ringCount())
+    {
+        const uint8_t first = ringAt(0);
+        if (first != DAT_HEAD[0] && first != ACK_HEAD[0])
+        {
+            ringTail++; // not a frame start - skip
+            continue;
+        }
+        uint16_t len = 0;
+        const int8_t check = checkFrame(len);
+        if (check == 0)
+            return NO_FRAME_READY; // wait for more bytes
+        if (check < 0)
+        {
+            if (check == -2)
+                R_LOG_WARN("Invalid frame dropped\n");
+            R_LOG_WARN("Sync!\n");
+            ringTail++; // drop only the first byte, search again from the next one
+            continue;
+        }
+        const bool data = first == DAT_HEAD[0];
+        uint8_t* to = data ? lastData : lastAck; // a data frame (45 bytes at most) always fits in lastData
+        const unsigned at = ringTail & (HLK_LD2410_RING_SIZE - 1);
+        const unsigned part = len < HLK_LD2410_RING_SIZE - at ? len : HLK_LD2410_RING_SIZE - at;
+        memcpy(to, ring + at, part);
+        memcpy(to + part, ring, len - part); // the rest after the end of the circular buffer (if any)
+        ringTail += len;
+        if (data)
+            dataFrameTS = millis();
+        else
+            ackFrameTS = millis();
+        return data ? DATA_FRAME_READY : ACK_FRAME_READY;
+    }
+    return NO_FRAME_READY;
+}
+
+// processes all complete frames (first those already in the circular buffer, then the bytes available on the UART);
+// the last data frame is in lastData, the last ACK in lastAck
 // returns the number of bytes taken from the UART
 int HLK_LD2410::read()
 {
     int rc = 0;
     for (;;)
     {
-        uint8_t c;
-        if (pendingPos < pendingLen)
-            c = pending[pendingPos++]; // first re-scan what a rejected frame left over
-        else if (radarUART->available())
-        {
-            c = radarUART->read();
-            rc++;
-        }
-        else
+        while (nextFrame() != NO_FRAME_READY)
+            ;
+        const int n = fillRing(); // after nextFrame() an incomplete frame takes less than half of the buffer
+        if (n == 0)
             break;
-        parseByte(c);
+        rc += n;
     }
     return rc;
-}
-
-// checks the first 7 bytes of a frame (header, length, type): known header, a data frame type
-// with its fixed length, or an ACK frame that fits in the receive buffer
-// (bytes are accessed one by one - safe for any alignment)
-bool HLK_LD2410::frameStartIsValid(const uint8_t* f)
-{
-    const uint16_t len = f[4] | (f[5] << 8);
-    if (memcmp(f, DAT_HEAD, 4) == 0)
-        return (f[6] == BASIC_DATA && len == 0x0D) || (f[6] == ENGINEERING_DATA && len == 0x23);
-    if (memcmp(f, ACK_HEAD, 4) == 0)
-        return len + 10 <= RECEIVE_BUFFER_SIZE;
-    return false;
-}
-
-// checks a completely received frame: the start (see frameStartIsValid), the footer and,
-// for data frames, the inner markers 0xAA (head), 0x55 (tail) and 0x00 (check)
-bool HLK_LD2410::frameIsValid(const uint8_t* f)
-{
-    if (!frameStartIsValid(f))
-        return false;
-    const uint16_t len = f[4] | (f[5] << 8);
-    if (f[0] == DAT_HEAD[0])
-        return f[7] == 0xAA && f[len + 4] == 0x55 && f[len + 5] == 0x00 && memcmp(f + len + 6, DAT_FOOT, 4) == 0;
-    return memcmp(f + len + 6, ACK_FOOT, 4) == 0;
-}
-
-// the frame parser (a state machine driven by the position of the byte in the frame):
-//   SEARCH  (index 0)        skip bytes until a frame head byte (0xF4 data / 0xFD ACK)
-//   HEADER  (index 1..3)     every byte must match the 4-byte header chosen by the first byte
-//   LENGTH  (index 6)        header, length and type known - frameStartIsValid()
-//   BODY    (index len+9)    frame complete - frameIsValid() - then the buffers are swapped
-// any mismatch rejects the frame (see rejectFrame) - the bytes are scanned again for a header
-// returns true when a valid frame has been completed
-bool HLK_LD2410::parseByte(uint8_t c)
-{
-    const int i = currentFrameIndex; // position of c in the frame
-    if (i == 0) // SEARCH
-    {
-        if (c != DAT_HEAD[0] && c != ACK_HEAD[0])
-            return false; // not a frame start - skip
-        inFrame = true;
-        currentFrameStartTS = millis();
-    }
-    bufferCurrentFrame[currentFrameIndex++] = c;
-
-    if (i < 4) // HEADER
-    {
-        const uint8_t* head = (bufferCurrentFrame[0] == DAT_HEAD[0]) ? DAT_HEAD : ACK_HEAD;
-        if (c != head[i])
-            rejectFrame();
-        return false;
-    }
-    if (i == 6) // LENGTH (also guarantees that the whole frame fits in the buffer)
-    {
-        if (!frameStartIsValid(bufferCurrentFrame))
-            rejectFrame();
-        return false;
-    }
-    if (i > 6 && currentFrameIndex == frameLength(bufferCurrentFrame)) // BODY complete
-    {
-        if (!frameIsValid(bufferCurrentFrame))
-        {
-            R_LOG_WARN("Invalid frame dropped\n");
-            rejectFrame();
-            return false;
-        }
-        frameReady = true; // a new complete frame is available in bufferLastFrame
-        swapBuffers(); // only a verified frame replaces the last good one (resets currentFrameIndex)
-        inFrame = false;
-        return true;
-    }
-    return false;
-}
-
-// The bytes after the first one of a rejected frame may hold the start of the next frame
-// (e.g. a byte was lost or a frame was truncated): put them in front of the pending bytes to be scanned again.
-// The frame buffer and the unprocessed pending bytes together never hold more than RECEIVE_BUFFER_SIZE bytes,
-// so pending cannot overflow; every rejection drops at least one byte, so the re-scanning always ends.
-void HLK_LD2410::rejectFrame()
-{
-    R_LOG_WARN("Sync!\n");
-    const uint8_t* from = bufferCurrentFrame + 1; // drop only the first byte
-    int n = currentFrameIndex - 1;
-    while (n > 0 && *from != DAT_HEAD[0] && *from != ACK_HEAD[0]) // SEARCH would skip these anyway
-    {
-        from++;
-        n--;
-    }
-    const int rest = pendingLen - pendingPos; // the not yet processed pending bytes stay after them
-    memmove(pending + n, pending + pendingPos, rest);
-    memcpy(pending, from, n);
-    pendingPos = 0;
-    pendingLen = static_cast<uint8_t>(n + rest);
-    currentFrameIndex = 0;
-    inFrame = false;
 }
 
 void HLK_LD2410::write(const uint8_t* data, int size) //send raw data
@@ -178,42 +161,36 @@ void HLK_LD2410::write(const uint8_t* data, int size) //send raw data
     lastCommandIssuedAt = millis(); // the delay is measured from the end of sending the previous command
 }
 
-// check the type of the frame
-// frame=true -> last completed frame, frame=false -> current frame
+// type of the last data frame (LAST_FRAME) or of the frame being received (CURRENT_FRAME)
 HLK_LD2410::FrameType HLK_LD2410::frameType(bool frame) const
 {
-    if (frame || currentFrameIndex > 6) // the basic type can be determined by the first byte only
+    if (frame)
     {
-        const FrameStart* fheadid = reinterpret_cast<const FrameStart*>(frame ? bufferLastFrame : bufferCurrentFrame);
-        switch (fheadid->header.frameWord)
-        {
-        case DAT_FRAME_HEADER:
-            return static_cast<FrameType>(fheadid->modeType);
-            break;
-        case ACK_FRAME_HEADER:
+        const FrameStart* f = reinterpret_cast<const FrameStart*>(lastData);
+        return f->header.frameWord == DAT_FRAME_HEADER ? static_cast<FrameType>(f->modeType) : UNKNOWN_FRAME;
+    }
+    if (ringCount() > 6) // after read() the tail is at the start of a possible frame
+    {
+        if (ringAt(0) == DAT_HEAD[0] && ringAt(1) == DAT_HEAD[1] && ringAt(2) == DAT_HEAD[2] && ringAt(3) == DAT_HEAD[3])
+            return static_cast<FrameType>(ringAt(6));
+        if (ringAt(0) == ACK_HEAD[0] && ringAt(1) == ACK_HEAD[1] && ringAt(2) == ACK_HEAD[2] && ringAt(3) == ACK_HEAD[3])
             return ACK_FRAME;
-        default:
-            return UNKNOWN_FRAME;
-        }
+        return UNKNOWN_FRAME;
     }
     return UNIDENTIFIED_FRAME; // not yet identified
 }
 
-// processes bytes (first the ones left over from a rejected frame, then the UART) until one valid frame
-// has been completed (it is then in bufferLastFrame) - unlike read() it stops there, so no frame is overwritten
-bool HLK_LD2410::pollFrame()
+// processes bytes (first those already in the circular buffer, then the UART) until one valid frame has been
+// found - unlike read() it stops there, the following bytes stay in the circular buffer for later
+HLK_LD2410::FrameReady HLK_LD2410::pollFrame()
 {
     for (;;)
     {
-        uint8_t c;
-        if (pendingPos < pendingLen)
-            c = pending[pendingPos++];
-        else if (radarUART->available())
-            c = radarUART->read();
-        else
-            return false;
-        if (parseByte(c))
-            return true;
+        const FrameReady f = nextFrame();
+        if (f != NO_FRAME_READY)
+            return f;
+        if (fillRing() == 0)
+            return NO_FRAME_READY;
     }
 }
 
@@ -223,27 +200,31 @@ bool HLK_LD2410::readAckFrame(RadarCommand cmd)
 }
 
 // waits for the ACK frame with the given command reply word (0 = any ACK frame) - one deadline (frameTimeOut)
-// for the whole wait; data frames and ACK frames of other commands are skipped
+// for the whole wait; data frames update the target data, ACK frames of other commands are skipped
 bool HLK_LD2410::waitForAck(uint16_t reply)
 {
     const unsigned long start = millis();
     while (millis() - start < frameTimeOut)
     {
-        if (!pollFrame())
+        const FrameReady f = pollFrame();
+        if (f == NO_FRAME_READY)
         {
             delay(1); // nothing to process - let the UART fill (also yields on ESP)
             continue;
         }
-        if (frameType(LAST_FRAME) != ACK_FRAME)
+        if (f != ACK_FRAME_READY)
             continue; // a data frame (sent before the radar entered config mode)
-        if (reply == 0 || ackCommand(bufferLastFrame) == reply)
+        if (reply == 0 || ackCommand(lastAck) == reply)
         {
-            DEBUG_DUMP_FRAME(bufferLastFrame, receivedFrameLen, "==[", "]");
+            DEBUG_DUMP_FRAME(lastAck, frameLength(lastAck), "==[", "]");
             return true;
         }
         R_LOG_WARN("# ACK of another command skipped\n");
     }
-    DEBUG_DUMP_FRAME(bufferCurrentFrame, currentFrameIndex, "##[", "]");
+#if HLK_LD2410_LOG_LEVEL >= 7
+    if (logOut && logLevel >= LOG_FRAMES)
+        dumpCurrent("##[", "]", *logOut);
+#endif
     R_LOG_WARN("# TimeOut while waiting for ACK\n");
     return false;
 }
@@ -256,13 +237,11 @@ bool HLK_LD2410::enableConfigMode(uint8_t attempts)
         // drop the reporting frames already received (and a late ACK of a previous attempt)
         while (radarUART->available())
             radarUART->read();
-        inFrame = false; // drop the partially received frame (if any), its remaining bytes were discarded
-        currentFrameIndex = 0;
-        pendingPos = pendingLen = 0;
+        ringHead = ringTail = 0; // drop the partially received frame (if any), its remaining bytes were discarded
         write(reinterpret_cast<const uint8_t*>(&cmdEnableConfMode), sizeof(REQframeCommandWithValue));
         if (commandAccknowledged(ENABLE_CONFIG_MODE, readAckFrame(ENABLE_CONFIG_MODE), true))
         {
-            const ACKframeEnableConfig* ack = reinterpret_cast<const ACKframeEnableConfig*>(bufferLastFrame);
+            const ACKframeEnableConfig* ack = reinterpret_cast<const ACKframeEnableConfig*>(lastAck);
             if (ack->ifDataLength >= 0x0006) // carries the protocol version
                 protocolVer = ack->protocolVer;
             return inConfigMode = true;
@@ -289,7 +268,7 @@ HLK_LD2410::FirmwareVersion HLK_LD2410::reqFirmwareVersion()
     const static REQframeCommand cmd = { CMD_FRAME_HEADER, 0x0002, READ_FIRMWARE_VERSION, CMD_FRAME_TRAILER };
     write(reinterpret_cast<const uint8_t*>(&cmd), sizeof(REQframeCommand));
     bool ackValid = readAckFrame(READ_FIRMWARE_VERSION);
-    const ACKframeFirmwareVersion* ack = reinterpret_cast<const ACKframeFirmwareVersion*>(bufferLastFrame);
+    const ACKframeFirmwareVersion* ack = reinterpret_cast<const ACKframeFirmwareVersion*>(lastAck);
     ver = ack->version;
     return commandAccknowledged(READ_FIRMWARE_VERSION, ackValid, wasInConfigMode) ? ver : ((struct FirmwareVersion) { 0, 0, 0, 0 });
 }
@@ -303,7 +282,7 @@ HLK_LD2410::RadarParameters HLK_LD2410::reqParameters()
     const static REQframeCommand cmd = { CMD_FRAME_HEADER, 0x0002, READ_PARAMETER, CMD_FRAME_TRAILER };
     write(reinterpret_cast<const uint8_t*>(&cmd), sizeof(REQframeCommand));
     bool ackValid=readAckFrame(READ_PARAMETER);
-    const ACKframeParameter* ack = reinterpret_cast<const ACKframeParameter*>(bufferLastFrame);
+    const ACKframeParameter* ack = reinterpret_cast<const ACKframeParameter*>(lastAck);
     par = ack->param;
     return commandAccknowledged(READ_PARAMETER, ackValid, wasInConfigMode) ? par : ((struct RadarParameters) { 0, 0, 0 });
 }
@@ -317,7 +296,7 @@ HLK_LD2410::MACaddress HLK_LD2410::reqMacAddress()
     const static REQframeCommandWithValue cmdReadMacAaddress = { CMD_FRAME_HEADER, 0x0004, READ_MAC_ADDRESS, 0x0001, CMD_FRAME_TRAILER };
     write(reinterpret_cast<const uint8_t*>(&cmdReadMacAaddress), sizeof(REQframeCommandWithValue));
     bool ackValid = readAckFrame(READ_MAC_ADDRESS);
-    const ACKframeMacAddress* ack = reinterpret_cast<const ACKframeMacAddress*>(bufferLastFrame);
+    const ACKframeMacAddress* ack = reinterpret_cast<const ACKframeMacAddress*>(lastAck);
     mac = ack->macAddress;
     return commandAccknowledged(READ_MAC_ADDRESS, ackValid, wasInConfigMode) ? mac : ((struct MACaddress) { 0, 0, 0, 0, 0, 0 });
 }
@@ -352,7 +331,7 @@ HLK_LD2410::DistanceResolution HLK_LD2410::reqDistanceResolution()
     const static REQframeCommand cmd = { CMD_FRAME_HEADER, 0x0002, READ_DISTANCE_RESOLUTION, CMD_FRAME_TRAILER };
     write(reinterpret_cast<const uint8_t*>(&cmd), sizeof(REQframeCommand));
     bool ackValid = readAckFrame(READ_DISTANCE_RESOLUTION);
-    const ACKframeDistanceResolution* ack = reinterpret_cast<const ACKframeDistanceResolution*>(bufferLastFrame);
+    const ACKframeDistanceResolution* ack = reinterpret_cast<const ACKframeDistanceResolution*>(lastAck);
     DistanceResolution deRet = ack->distanceResolution;
     return commandAccknowledged(READ_DISTANCE_RESOLUTION, ackValid , wasInConfigMode) ? deRet : DR_ERROR;
 }
@@ -375,7 +354,7 @@ bool HLK_LD2410::reqAuxControl(AuxControl& aux)
     const static REQframeCommand cmd = { CMD_FRAME_HEADER, 0x0002, READ_AUX_CONTROL, CMD_FRAME_TRAILER };
     write(reinterpret_cast<const uint8_t*>(&cmd), sizeof(REQframeCommand));
     const bool ackValid = readAckFrame(READ_AUX_CONTROL);
-    const ACKframeAuxControl* ack = reinterpret_cast<const ACKframeAuxControl*>(bufferLastFrame);
+    const ACKframeAuxControl* ack = reinterpret_cast<const ACKframeAuxControl*>(lastAck);
     const bool lengthOk = ackValid && ack->ifDataLength == 0x0008; // only an ACK carrying the 4-byte configuration
     AuxControl received = ack->value; // copy now - commandAccknowledged() may end config mode and receive another ACK
     if (!commandAccknowledged(READ_AUX_CONTROL, ackValid, wasInConfigMode) || !lengthOk)
@@ -409,7 +388,7 @@ HLK_LD2410::AutoThresholdStatus HLK_LD2410::reqAutoThresholdStatus()
     const static REQframeCommand cmd = { CMD_FRAME_HEADER, 0x0002, QUERY_AUTO_THRESHOLD, CMD_FRAME_TRAILER };
     write(reinterpret_cast<const uint8_t*>(&cmd), sizeof(REQframeCommand));
     const bool ackValid = readAckFrame(QUERY_AUTO_THRESHOLD);
-    const ACKframeAutoThreshold* ack = reinterpret_cast<const ACKframeAutoThreshold*>(bufferLastFrame);
+    const ACKframeAutoThreshold* ack = reinterpret_cast<const ACKframeAutoThreshold*>(lastAck);
     const bool lengthOk = ackValid && ack->ifDataLength == 0x0006; // only an ACK carrying the 2-byte state
     const uint16_t state = ack->state; // copy now - commandAccknowledged() may end config mode and receive another ACK
     if (!commandAccknowledged(QUERY_AUTO_THRESHOLD, ackValid, wasInConfigMode) || !lengthOk)
@@ -448,8 +427,8 @@ bool HLK_LD2410::sendCommand(RadarCommand cmd, uint16_t value)
 
 bool HLK_LD2410::commandAccknowledged(RadarCommand cmd, bool AckFrameReceived, bool remainInConfig)
 {
-    const ACKframeCommand* ack = reinterpret_cast<const ACKframeCommand*>(bufferLastFrame);
-    DEBUG_DUMP_FRAME(bufferLastFrame, ack->ifDataLength + 10, "<<[", "]");
+    const ACKframeCommand* ack = reinterpret_cast<const ACKframeCommand*>(lastAck);
+    DEBUG_DUMP_FRAME(lastAck, ack->ifDataLength + 10, "<<[", "]");
     bool validAck = (AckFrameReceived
         && ack->header.frameWord == ACK_FRAME_HEADER)
         && (ack->commandReply == (cmd | 0x0100))

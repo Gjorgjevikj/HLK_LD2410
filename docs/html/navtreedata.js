@@ -83,7 +83,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "_h_l_k___l_d2410_8cpp.html",
-"struct_h_l_k___l_d2410_1_1_a_c_kframe_distance_resolution.html#a08e9fde564a24a37b5b2dd2c54fe7473"
+"struct_h_l_k___l_d2410_1_1_a_c_kframe_command.html#aff8f4fc66a8a6eb67f91ea6ae0412b96"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

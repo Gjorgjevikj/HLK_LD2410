@@ -24,7 +24,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">HLK_LD2410<span id="projectnumber">&#160;1.0.0</span>
+   <div id="projectname">HLK_LD2410<span id="projectnumber">&#160;1.1.0</span>
    </div>
    <div id="projectbrief">Arduino library for the Hi-Link HLK-LD2410 radar sensor</div>
   </td>
@@ -283,7 +283,7 @@ Public Types</h2></td></tr>
 <tr class="memitem:a8a3f9237be4cf5dc2fd5fda0ce0162e6"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a8a3f9237be4cf5dc2fd5fda0ce0162e6">FrameCL</a> : bool { <a class="el" href="class_h_l_k___l_d2410.html#a8a3f9237be4cf5dc2fd5fda0ce0162e6aebc5cbc7d415765588ace67e0631ac49">CURRENT_FRAME</a> = false
 , <a class="el" href="class_h_l_k___l_d2410.html#a8a3f9237be4cf5dc2fd5fda0ce0162e6a2ff4f2527240f3db1d12dd55841f6b5f">LAST_FRAME</a> = true
  }</td></tr>
-<tr class="memdesc:a8a3f9237be4cf5dc2fd5fda0ce0162e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frame selector for <a class="el" href="class_h_l_k___l_d2410.html#af7bcaa93faea50c96b32e0472bd92dfb" title="Returns the type of the current/last frame">frameType()</a> and <a class="el" href="class_h_l_k___l_d2410.html#aa74a35819c158af0383d865c389f93dc" title="Returns the timestamp (millis) of the current/last frame">frameStartMillis()</a>: the frame being received or the last completely received one  <a href="class_h_l_k___l_d2410.html#a8a3f9237be4cf5dc2fd5fda0ce0162e6">More...</a><br /></td></tr>
+<tr class="memdesc:a8a3f9237be4cf5dc2fd5fda0ce0162e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frame selector for <a class="el" href="class_h_l_k___l_d2410.html#af7bcaa93faea50c96b32e0472bd92dfb" title="Returns the type of the current/last frame">frameType()</a> and <a class="el" href="class_h_l_k___l_d2410.html#aa74a35819c158af0383d865c389f93dc" title="Returns the time (millis) when the last data frame was received">frameStartMillis()</a>: the frame being received or the last completely received one  <a href="class_h_l_k___l_d2410.html#a8a3f9237be4cf5dc2fd5fda0ce0162e6">More...</a><br /></td></tr>
 <tr class="separator:a8a3f9237be4cf5dc2fd5fda0ce0162e6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
@@ -376,16 +376,19 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a370a22be075595ca1912abfab0c672f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the data coming from the radar sensor  <a href="class_h_l_k___l_d2410.html#a370a22be075595ca1912abfab0c672f0">More...</a><br /></td></tr>
 <tr class="separator:a370a22be075595ca1912abfab0c672f0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa74a35819c158af0383d865c389f93dc"><td class="memItemLeft" align="right" valign="top">unsigned long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#aa74a35819c158af0383d865c389f93dc">frameStartMillis</a> (bool frame=true) const</td></tr>
-<tr class="memdesc:aa74a35819c158af0383d865c389f93dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the timestamp (millis) of the current/last frame  <a href="class_h_l_k___l_d2410.html#aa74a35819c158af0383d865c389f93dc">More...</a><br /></td></tr>
+<tr class="memdesc:aa74a35819c158af0383d865c389f93dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the time (millis) when the last data frame was received  <a href="class_h_l_k___l_d2410.html#aa74a35819c158af0383d865c389f93dc">More...</a><br /></td></tr>
 <tr class="separator:aa74a35819c158af0383d865c389f93dc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac7959f287a81845b29c6b37710df9632"><td class="memItemLeft" align="right" valign="top">unsigned long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#ac7959f287a81845b29c6b37710df9632">ackMillis</a> () const</td></tr>
+<tr class="memdesc:ac7959f287a81845b29c6b37710df9632"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the time (millis) when the last ACK frame was received  <a href="class_h_l_k___l_d2410.html#ac7959f287a81845b29c6b37710df9632">More...</a><br /></td></tr>
+<tr class="separator:ac7959f287a81845b29c6b37710df9632"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af7bcaa93faea50c96b32e0472bd92dfb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="class_h_l_k___l_d2410.html#aaee79e6cd6622844897f6fca82a07ccd">FrameType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#af7bcaa93faea50c96b32e0472bd92dfb">frameType</a> (bool frame=<a class="el" href="class_h_l_k___l_d2410.html#a8a3f9237be4cf5dc2fd5fda0ce0162e6a2ff4f2527240f3db1d12dd55841f6b5f">HLK_LD2410::LAST_FRAME</a>) const</td></tr>
 <tr class="memdesc:af7bcaa93faea50c96b32e0472bd92dfb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the type of the current/last frame  <a href="class_h_l_k___l_d2410.html#af7bcaa93faea50c96b32e0472bd92dfb">More...</a><br /></td></tr>
 <tr class="separator:af7bcaa93faea50c96b32e0472bd92dfb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aaa66d8217e0192c7ceddc153fb452711"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#aaa66d8217e0192c7ceddc153fb452711">hasTargetData</a> () const</td></tr>
-<tr class="memdesc:aaa66d8217e0192c7ceddc153fb452711"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is target data available (the last received frame is a basic or an engineering data frame)  <a href="class_h_l_k___l_d2410.html#aaa66d8217e0192c7ceddc153fb452711">More...</a><br /></td></tr>
+<tr class="memdesc:aaa66d8217e0192c7ceddc153fb452711"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is target data available (a basic or an engineering data frame has been received)  <a href="class_h_l_k___l_d2410.html#aaa66d8217e0192c7ceddc153fb452711">More...</a><br /></td></tr>
 <tr class="separator:aaa66d8217e0192c7ceddc153fb452711"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a86aa3587d2a2c09b7f12c5bb5c5b96e5"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a86aa3587d2a2c09b7f12c5bb5c5b96e5">hasEngineeringData</a> () const</td></tr>
-<tr class="memdesc:a86aa3587d2a2c09b7f12c5bb5c5b96e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is engineering data available (the last received frame is an engineering data frame)  <a href="class_h_l_k___l_d2410.html#a86aa3587d2a2c09b7f12c5bb5c5b96e5">More...</a><br /></td></tr>
+<tr class="memdesc:a86aa3587d2a2c09b7f12c5bb5c5b96e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Is engineering data available (the last data frame is an engineering data frame)  <a href="class_h_l_k___l_d2410.html#a86aa3587d2a2c09b7f12c5bb5c5b96e5">More...</a><br /></td></tr>
 <tr class="separator:a86aa3587d2a2c09b7f12c5bb5c5b96e5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a40ccda6635c0a2cf783a621a128282fb"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a40ccda6635c0a2cf783a621a128282fb">enableConfigMode</a> (uint8_t attempts=3)</td></tr>
 <tr class="memdesc:a40ccda6635c0a2cf783a621a128282fb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enter the configuration mode of the radar sensor  <a href="class_h_l_k___l_d2410.html#a40ccda6635c0a2cf783a621a128282fb">More...</a><br /></td></tr>
@@ -460,16 +463,16 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a8ef01110a281a33dfc628956391785c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Setting the parameters of the radar sensor  <a href="class_h_l_k___l_d2410.html#a8ef01110a281a33dfc628956391785c1">More...</a><br /></td></tr>
 <tr class="separator:a8ef01110a281a33dfc628956391785c1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a900269870164c4772ea58df3a59e6fb1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a900269870164c4772ea58df3a59e6fb1">_dumpLastFrame</a> (const char *label=&quot;&quot;, Print &amp;dumpStream=<a class="el" href="_h_l_k___l_d2410_8h.html#ab5600184c24ab94c7fceffcdfe801741">HLK_LD2410_DEBUG_STREAM</a>) const</td></tr>
-<tr class="memdesc:a900269870164c4772ea58df3a59e6fb1"><td class="mdescLeft">&#160;</td><td class="mdescRight">DEBUGGING: Dumps the bytes of the last completely received frame  <a href="class_h_l_k___l_d2410.html#a900269870164c4772ea58df3a59e6fb1">More...</a><br /></td></tr>
+<tr class="memdesc:a900269870164c4772ea58df3a59e6fb1"><td class="mdescLeft">&#160;</td><td class="mdescRight">DEBUGGING: Dumps the bytes of the last data frame  <a href="class_h_l_k___l_d2410.html#a900269870164c4772ea58df3a59e6fb1">More...</a><br /></td></tr>
 <tr class="separator:a900269870164c4772ea58df3a59e6fb1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a545e06437bbbcb5d26a543b2641f5634"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a545e06437bbbcb5d26a543b2641f5634">_dumpLastFrame</a> (const String &amp;label, Print &amp;dumpStream=<a class="el" href="_h_l_k___l_d2410_8h.html#ab5600184c24ab94c7fceffcdfe801741">HLK_LD2410_DEBUG_STREAM</a>) const</td></tr>
-<tr class="memdesc:a545e06437bbbcb5d26a543b2641f5634"><td class="mdescLeft">&#160;</td><td class="mdescRight">DEBUGGING: <a class="el" href="class_h_l_k___l_d2410.html#a900269870164c4772ea58df3a59e6fb1" title="DEBUGGING: Dumps the bytes of the last completely received frame">_dumpLastFrame()</a> for a String label  <a href="class_h_l_k___l_d2410.html#a545e06437bbbcb5d26a543b2641f5634">More...</a><br /></td></tr>
+<tr class="memdesc:a545e06437bbbcb5d26a543b2641f5634"><td class="mdescLeft">&#160;</td><td class="mdescRight">DEBUGGING: <a class="el" href="class_h_l_k___l_d2410.html#a900269870164c4772ea58df3a59e6fb1" title="DEBUGGING: Dumps the bytes of the last data frame">_dumpLastFrame()</a> for a String label  <a href="class_h_l_k___l_d2410.html#a545e06437bbbcb5d26a543b2641f5634">More...</a><br /></td></tr>
 <tr class="separator:a545e06437bbbcb5d26a543b2641f5634"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2065a33256ae3bf5110a55c6634ae75a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#a2065a33256ae3bf5110a55c6634ae75a">_dumpCurrentFrame</a> (const char *label=&quot;&quot;, Print &amp;dumpStream=<a class="el" href="_h_l_k___l_d2410_8h.html#ab5600184c24ab94c7fceffcdfe801741">HLK_LD2410_DEBUG_STREAM</a>) const</td></tr>
-<tr class="memdesc:a2065a33256ae3bf5110a55c6634ae75a"><td class="mdescLeft">&#160;</td><td class="mdescRight">DEBUGGING: Dumps the bytes of the current (ongoing) frame  <a href="class_h_l_k___l_d2410.html#a2065a33256ae3bf5110a55c6634ae75a">More...</a><br /></td></tr>
+<tr class="memdesc:a2065a33256ae3bf5110a55c6634ae75a"><td class="mdescLeft">&#160;</td><td class="mdescRight">DEBUGGING: Dumps the bytes of the current (ongoing) frame - the bytes waiting in the circular buffer  <a href="class_h_l_k___l_d2410.html#a2065a33256ae3bf5110a55c6634ae75a">More...</a><br /></td></tr>
 <tr class="separator:a2065a33256ae3bf5110a55c6634ae75a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae4d139f9b8cf89791e912486da2a4f07"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_h_l_k___l_d2410.html#ae4d139f9b8cf89791e912486da2a4f07">_dumpCurrentFrame</a> (const String &amp;label, Print &amp;dumpStream=<a class="el" href="_h_l_k___l_d2410_8h.html#ab5600184c24ab94c7fceffcdfe801741">HLK_LD2410_DEBUG_STREAM</a>) const</td></tr>
-<tr class="memdesc:ae4d139f9b8cf89791e912486da2a4f07"><td class="mdescLeft">&#160;</td><td class="mdescRight">DEBUGGING: <a class="el" href="class_h_l_k___l_d2410.html#a2065a33256ae3bf5110a55c6634ae75a" title="DEBUGGING: Dumps the bytes of the current (ongoing) frame">_dumpCurrentFrame()</a> for a String label  <a href="class_h_l_k___l_d2410.html#ae4d139f9b8cf89791e912486da2a4f07">More...</a><br /></td></tr>
+<tr class="memdesc:ae4d139f9b8cf89791e912486da2a4f07"><td class="mdescLeft">&#160;</td><td class="mdescRight">DEBUGGING: <a class="el" href="class_h_l_k___l_d2410.html#a2065a33256ae3bf5110a55c6634ae75a" title="DEBUGGING: Dumps the bytes of the current (ongoing) frame - the bytes waiting in the circular buffer">_dumpCurrentFrame()</a> for a String label  <a href="class_h_l_k___l_d2410.html#ae4d139f9b8cf89791e912486da2a4f07">More...</a><br /></td></tr>
 <tr class="separator:ae4d139f9b8cf89791e912486da2a4f07"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
@@ -612,7 +615,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Frame selector for <a class="el" href="class_h_l_k___l_d2410.html#af7bcaa93faea50c96b32e0472bd92dfb" title="Returns the type of the current/last frame">frameType()</a> and <a class="el" href="class_h_l_k___l_d2410.html#aa74a35819c158af0383d865c389f93dc" title="Returns the timestamp (millis) of the current/last frame">frameStartMillis()</a>: the frame being received or the last completely received one </p>
+<p>Frame selector for <a class="el" href="class_h_l_k___l_d2410.html#af7bcaa93faea50c96b32e0472bd92dfb" title="Returns the type of the current/last frame">frameType()</a> and <a class="el" href="class_h_l_k___l_d2410.html#aa74a35819c158af0383d865c389f93dc" title="Returns the time (millis) when the last data frame was received">frameStartMillis()</a>: the frame being received or the last completely received one </p>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a8a3f9237be4cf5dc2fd5fda0ce0162e6aebc5cbc7d415765588ace67e0631ac49" name="a8a3f9237be4cf5dc2fd5fda0ce0162e6aebc5cbc7d415765588ace67e0631ac49"></a>CURRENT_FRAME&#160;</td><td class="fielddoc"><p >the frame being received </p>
 </td></tr>
@@ -915,7 +918,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>DEBUGGING: Dumps the bytes of the current (ongoing) frame </p>
+<p>DEBUGGING: Dumps the bytes of the current (ongoing) frame - the bytes waiting in the circular buffer </p>
 <p >Prints only if the frame dumps are compiled in (_LOG_LEVEL &gt;= 7 build flag), otherwise does nothing, so the calls can stay in a sketch</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -961,7 +964,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>DEBUGGING: <a class="el" href="class_h_l_k___l_d2410.html#a2065a33256ae3bf5110a55c6634ae75a" title="DEBUGGING: Dumps the bytes of the current (ongoing) frame">_dumpCurrentFrame()</a> for a String label </p>
+<p>DEBUGGING: <a class="el" href="class_h_l_k___l_d2410.html#a2065a33256ae3bf5110a55c6634ae75a" title="DEBUGGING: Dumps the bytes of the current (ongoing) frame - the bytes waiting in the circular buffer">_dumpCurrentFrame()</a> for a String label </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">label</td><td>text printed before the frame</td></tr>
@@ -1140,7 +1143,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>DEBUGGING: Dumps the bytes of the last completely received frame </p>
+<p>DEBUGGING: Dumps the bytes of the last data frame </p>
 <p >Prints only if the frame dumps are compiled in (_LOG_LEVEL &gt;= 7 build flag), otherwise does nothing, so the calls can stay in a sketch</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -1186,7 +1189,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>DEBUGGING: <a class="el" href="class_h_l_k___l_d2410.html#a900269870164c4772ea58df3a59e6fb1" title="DEBUGGING: Dumps the bytes of the last completely received frame">_dumpLastFrame()</a> for a String label </p>
+<p>DEBUGGING: <a class="el" href="class_h_l_k___l_d2410.html#a900269870164c4772ea58df3a59e6fb1" title="DEBUGGING: Dumps the bytes of the last data frame">_dumpLastFrame()</a> for a String label </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">label</td><td>text printed before the frame</td></tr>
@@ -1194,6 +1197,34 @@ Static Public Attributes</h2></td></tr>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="ac7959f287a81845b29c6b37710df9632" name="ac7959f287a81845b29c6b37710df9632"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac7959f287a81845b29c6b37710df9632">&#9670;&nbsp;</a></span>ackMillis()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned long HLK_LD2410::ackMillis </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the time (millis) when the last ACK frame was received </p>
+<dl class="section return"><dt>Returns</dt><dd>time in milliseconds, 0 before the first ACK frame</dd></dl>
 
 </div>
 </div>
@@ -1437,15 +1468,15 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Returns the timestamp (millis) of the current/last frame </p>
-<p >can select current or previous frame</p>
+<p>Returns the time (millis) when the last data frame was received </p>
+<p >Changes with every new data frame (not with ACK frames), so it can be used to detect new data and its age. It is taken when <a class="el" href="class_h_l_k___l_d2410.html#a370a22be075595ca1912abfab0c672f0" title="Reads the data coming from the radar sensor">read()</a> completes the frame, so it includes the delay until <a class="el" href="class_h_l_k___l_d2410.html#a370a22be075595ca1912abfab0c672f0" title="Reads the data coming from the radar sensor">read()</a> is called.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">frame</td><td>frame selector: true (default) for the last completely received frame / false for the current frame</td></tr>
+    <tr><td class="paramname">frame</td><td>LAST_FRAME (default) for the last data frame; CURRENT_FRAME (not recommended, kept for compatibility) returns the time when bytes were last taken from the UART</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>timestamp (millis) at which the first byte of the frame has been received</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>time in milliseconds, 0 before the first data frame</dd></dl>
 
 </div>
 </div>
@@ -1467,9 +1498,10 @@ Static Public Attributes</h2></td></tr>
 
 <p>Returns the type of the current/last frame </p>
 <p >can select current or previous frame</p>
+<p >LAST_FRAME is the last data frame (ACK frames have their own buffer), so it is BASIC_DATA, ENGINEERING_DATA or UNKNOWN_FRAME (no data frame yet, e.g. after <a class="el" href="class_h_l_k___l_d2410.html#a9d3d32062d49f4e7f319e4c0c37f65d4" title="Initialize the radar sensor and associate it to UART">begin()</a> or <a class="el" href="class_h_l_k___l_d2410.html#a278fbd7777b10464665478edb9e7b9c9" title="Restart the radar sensor">restart()</a>); CURRENT_FRAME can also be ACK_FRAME</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">frame</td><td>frame selector: true (default) for the last completely received frame / false for the current frame</td></tr>
+    <tr><td class="paramname">frame</td><td>frame selector: true (default) for the last data frame / false for the frame being received</td></tr>
   </table>
   </dd>
 </dl>
@@ -1571,7 +1603,7 @@ UNKNOWN_FRAME  </li>
 </table>
 </div><div class="memdoc">
 
-<p>Is engineering data available (the last received frame is an engineering data frame) </p>
+<p>Is engineering data available (the last data frame is an engineering data frame) </p>
 <dl class="section return"><dt>Returns</dt><dd>true if the per-gate getters (maxMovingDistanceGates, movementEnergyAtDistance, ...) return valid data</dd></dl>
 
 </div>
@@ -1599,8 +1631,8 @@ UNKNOWN_FRAME  </li>
 </table>
 </div><div class="memdoc">
 
-<p>Is target data available (the last received frame is a basic or an engineering data frame) </p>
-<p >After a configuration command the last frame is the ACK frame - the target getters return 0 until the next data frame</p>
+<p>Is target data available (a basic or an engineering data frame has been received) </p>
+<p >Stays true during and after configuration commands; false after <a class="el" href="class_h_l_k___l_d2410.html#a9d3d32062d49f4e7f319e4c0c37f65d4" title="Initialize the radar sensor and associate it to UART">begin()</a> and <a class="el" href="class_h_l_k___l_d2410.html#a278fbd7777b10464665478edb9e7b9c9" title="Restart the radar sensor">restart()</a> until the first data frame</p>
 <dl class="section return"><dt>Returns</dt><dd>true if the target getters return valid data</dd></dl>
 
 </div>
@@ -1941,9 +1973,9 @@ UNKNOWN_FRAME  </li>
 </div><div class="memdoc">
 
 <p>Reads the data coming from the radar sensor </p>
-<p >Reads the data coming from the radar about the sensed target and stores it in a buffer</p>
-<p >To be called repeatedly in the loop()</p>
-<dl class="section return"><dt>Returns</dt><dd>number of bytes read</dd></dl>
+<p >Takes the bytes received from the radar and processes all the complete frames, never blocks. To be called repeatedly in the loop()</p>
+<p >A frame can also be completed from bytes taken earlier (e.g. right after a configuration command), so use <a class="el" href="class_h_l_k___l_d2410.html#aa74a35819c158af0383d865c389f93dc" title="Returns the time (millis) when the last data frame was received">frameStartMillis()</a> and not the return value to detect a new frame</p>
+<dl class="section return"><dt>Returns</dt><dd>number of bytes taken from the UART</dd></dl>
 
 </div>
 </div>
@@ -1992,7 +2024,7 @@ UNKNOWN_FRAME  </li>
 </div><div class="memdoc">
 
 <p>Waits for the response from the radar (ACK frame) after issuing a command to the radar </p>
-<p >Processes the incoming frames until the ACK frame of the given command is received (it is then in the last frame buffer) or the frame timeout expires (one deadline for the whole wait). Data frames and ACK frames of other commands (e.g. the late ACK of an earlier, timed out command) are skipped.</p>
+<p >Processes the incoming frames until the ACK frame of the given command is received (it is then in the ACK buffer) or the frame timeout expires (one deadline for the whole wait). Data frames received meanwhile update the target data; ACK frames of other commands (e.g. the late ACK of an earlier, timed out command) are skipped.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">cmd</td><td>the command whose ACK is expected</td></tr>

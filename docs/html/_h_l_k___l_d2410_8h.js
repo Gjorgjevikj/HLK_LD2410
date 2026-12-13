@@ -28,11 +28,12 @@ var _h_l_k___l_d2410_8h =
     [ "DEBUG_DUMP_FRAME", "_h_l_k___l_d2410_8h.html#af74e5c0f7ea42b452286e4728ce59735", null ],
     [ "HLK_LD2410_DEBUG_STREAM", "_h_l_k___l_d2410_8h.html#ab5600184c24ab94c7fceffcdfe801741", null ],
     [ "HLK_LD2410_LOG_LEVEL", "_h_l_k___l_d2410_8h.html#a96fd0b6de4740b0310b9c654d5f89260", null ],
+    [ "HLK_LD2410_MAX_FRAME", "_h_l_k___l_d2410_8h.html#a7cb4f6b8d4ecf9994a202de2f93beb7c", null ],
+    [ "HLK_LD2410_RING_SIZE", "_h_l_k___l_d2410_8h.html#a3c8e1065110356a52717ca6133687993", null ],
     [ "HLK_LD_LIB_VERSION", "_h_l_k___l_d2410_8h.html#a2954ac4f970dca2b431c6682751b743e", null ],
     [ "R_LOG_DEBUG", "_h_l_k___l_d2410_8h.html#a87b6375379f97e7ec630146aabc8c1c8", null ],
     [ "R_LOG_ERROR", "_h_l_k___l_d2410_8h.html#adeca7cddcc8785b496771cd30870bad8", null ],
     [ "R_LOG_INFO", "_h_l_k___l_d2410_8h.html#adf2c83dd677dad1af3b92894e818ffbb", null ],
     [ "R_LOG_VERBOSE", "_h_l_k___l_d2410_8h.html#a846c6d7a39b7274c2ad645a20a7ce92b", null ],
-    [ "R_LOG_WARN", "_h_l_k___l_d2410_8h.html#ae127ec4f8a094621726c25bdfa4ba13f", null ],
-    [ "RECEIVE_BUFFER_SIZE", "_h_l_k___l_d2410_8h.html#aa49ab378520c95fea987f93a7f3c9abf", null ]
+    [ "R_LOG_WARN", "_h_l_k___l_d2410_8h.html#ae127ec4f8a094621726c25bdfa4ba13f", null ]
 ];

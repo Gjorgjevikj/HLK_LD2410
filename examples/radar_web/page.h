@@ -43,6 +43,7 @@ input, select { background: var(--page); border: 1px solid var(--line); border-r
 
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
 header .space { flex: 1; }
+header .small { color: var(--soft); font-size: 12px; font-variant-numeric: tabular-nums; }
 #status { color: var(--soft); }
 #status::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: var(--soft); }
 #status.good::before { background: var(--good); }
@@ -145,8 +146,10 @@ dialog div { display: flex; justify-content: flex-end; gap: 8px; }
 <body>
 <header>
   <h1>LD2410 radar</h1>
+  <span class="small" id="version"></span>
   <span id="status" role="status">Connecting...</span>
   <span class="space"></span>
+  <span class="small" id="health"></span>
   <button id="showTerminal" hidden>Show raw data</button>
   <button id="theme"></button>
 </header>
@@ -184,8 +187,6 @@ dialog div { display: flex; justify-content: flex-end; gap: 8px; }
 <div class="column">
   <section class="card">
     <div class="head"><h2>Module</h2></div>
-    <div class="row"><span>Firmware</span><b id="firmware">-</b></div>
-    <div class="row"><span>Protocol version</span><b id="protocol">-</b></div>
     <label class="row"><span>Baud rate</span><select id="baud"></select></label>
     <div class="actions pairs">
       <button id="setBaud">Change and restart</button>
@@ -234,15 +235,6 @@ dialog div { display: flex; justify-content: flex-end; gap: 8px; }
       <label class="row" style="margin-top:14px"><span>New password<br><small>exactly 6 characters</small></span><input id="password" maxlength="6" autocomplete="off" spellcheck="false" placeholder="HiLink"></label>
       <div class="actions"><button id="setPassword">Change password</button><span class="message" role="status"></span></div>
     </div>
-  </section>
-
-  <section class="card">
-    <div class="head"><h2>ESP32</h2></div>
-    <div class="row" id="signalRow"><span>Wi-Fi signal</span><b id="signal">-</b></div>
-    <div class="row" id="dropsRow"><span>Wi-Fi connection lost</span><b id="drops">-</b></div>
-    <div class="row"><span>Free memory</span><b id="heap">-</b></div>
-    <div class="row"><span>Least free since the start</span><b id="least">-</b></div>
-    <div class="row"><span>Running for</span><b id="up">-</b></div>
   </section>
 
   <section class="card" data-card="mode">
@@ -362,15 +354,10 @@ function receive(m) {
     if (m.ok && m.card === "password") $("password").value = "";
   }
 }
-function showHealth(m) {
-  const kb = bytes => Math.round(bytes / 1024) + " KB";
-  $("signalRow").hidden = $("dropsRow").hidden = m.rssi === undefined; // only when joined to a network
-  if (m.rssi !== undefined) $("signal").textContent = m.rssi + " dBm, " + (m.rssi >= -67 ? "good" : m.rssi >= -75 ? "fair" : "weak");
-  $("drops").textContent = m.drops;
-  $("heap").textContent = kb(m.heap) + ", largest block " + kb(m.block);
-  $("least").textContent = kb(m.least);
+function showHealth(m) { // the signal only when joined to a network
   const s = m.up, two = n => String(n).padStart(2, "0");
-  $("up").textContent = Math.floor(s / 3600) + ":" + two(Math.floor(s / 60) % 60) + ":" + two(s % 60);
+  $("health").textContent = (m.rssi === undefined ? "" : "Wi-Fi " + m.rssi + " dBm (" + (m.rssi >= -67 ? "good" : m.rssi >= -75 ? "fair" : "weak") + "), ")
+    + "running for " + Math.floor(s / 3600) + ":" + two(Math.floor(s / 60) % 60) + ":" + two(s % 60);
 }
 function say(card, text, bad) {
   const e = card.querySelector(".message");
@@ -393,6 +380,7 @@ function showStatus() {
   else { text = "Reporting" + (rate ? ", " + rate.toFixed(1) + " frames per second" : ""); kind = "good"; }
   if ($("status").textContent !== text) $("status").textContent = text;
   $("status").className = kind;
+  $("health").hidden = !!problem;
   $("restartNote").hidden = !(state && state.restart) || !!problem;
   const ready = !problem && !busy && !!state;
   all("main button, main input, main select, #restartNote button").forEach(e => {
@@ -558,8 +546,7 @@ function showState(s) {
   }
   for (const name in forms) if (!forms[name].touched) forms[name].fill();
   showLimits();
-  $("firmware").textContent = s.firmware ? s.firmware + " (type " + s.type + ")" : "-";
-  $("protocol").textContent = s.protocol || "-";
+  $("version").textContent = [s.firmware && "Firmware " + s.firmware, s.protocol && "Protocol v." + s.protocol].filter(Boolean).join(", ");
   $("mac").textContent = s.mac || "-";
   if (s.baud && (!before || before.baud !== s.baud)) $("baud").value = s.baud;
   $("modeNow").textContent = s.eng ? "on" : "off";

@@ -230,14 +230,11 @@ void sendLiveData()
             ws.text(p.id, t.buffer, t.length);
 }
 
-// Sign of life, sent also when the radar is silent: signal strength and memory.
-// "block" is the largest free piece, much smaller than "heap" means that the memory is fragmented.
+// Sign of life, sent also when the radar is silent: running time and signal strength
 void sendHealth()
 {
     Text t;
-    t.add("{\"t\":\"esp\",\"up\":%lu,\"heap\":%lu,\"least\":%lu,\"block\":%lu,\"drops\":%lu", millis() / 1000,
-        static_cast<unsigned long>(ESP.getFreeHeap()), static_cast<unsigned long>(ESP.getMinFreeHeap()),
-        static_cast<unsigned long>(ESP.getMaxAllocHeap()), static_cast<unsigned long>(wifiDrops));
+    t.add("{\"t\":\"esp\",\"up\":%lu", millis() / 1000);
     if (joinedNetwork)
         t.add(",\"rssi\":%d", static_cast<int>(WiFi.RSSI()));
     t.add("}");

@@ -37,27 +37,28 @@ var NAVTREE =
     [ "Quick start", "index.html#autotoc_md9", [
       [ "Engineering mode", "index.html#autotoc_md10", null ],
       [ "Changing the settings", "index.html#autotoc_md11", null ],
-      [ "Examples", "index.html#autotoc_md12", null ]
+      [ "Examples", "index.html#autotoc_md12", null ],
+      [ "Web interface", "index.html#autotoc_md13", null ]
     ] ],
-    [ "How it works", "index.html#autotoc_md13", [
-      [ "Data frames", "index.html#autotoc_md14", null ],
-      [ "Distance gates and sensitivity", "index.html#autotoc_md15", null ],
-      [ "Configuration mode", "index.html#autotoc_md16", null ],
-      [ "Timing and the RD-01", "index.html#autotoc_md17", null ],
-      [ "Light-assisted OUT pin", "index.html#autotoc_md18", null ],
-      [ "Log messages", "index.html#autotoc_md19", null ],
-      [ "Limitations", "index.html#autotoc_md20", null ]
+    [ "How it works", "index.html#autotoc_md14", [
+      [ "Data frames", "index.html#autotoc_md15", null ],
+      [ "Distance gates and sensitivity", "index.html#autotoc_md16", null ],
+      [ "Configuration mode", "index.html#autotoc_md17", null ],
+      [ "Timing and the RD-01", "index.html#autotoc_md18", null ],
+      [ "Light-assisted OUT pin", "index.html#autotoc_md19", null ],
+      [ "Log messages", "index.html#autotoc_md20", null ],
+      [ "Limitations", "index.html#autotoc_md21", null ]
     ] ],
-    [ "API summary", "index.html#autotoc_md21", [
-      [ "Setup and reading", "index.html#autotoc_md22", null ],
-      [ "Target data", "index.html#autotoc_md23", null ],
-      [ "Engineering data", "index.html#autotoc_md24", null ],
-      [ "Configuration", "index.html#autotoc_md25", null ],
-      [ "Module", "index.html#autotoc_md26", null ],
-      [ "Library settings", "index.html#autotoc_md27", null ]
+    [ "API summary", "index.html#autotoc_md22", [
+      [ "Setup and reading", "index.html#autotoc_md23", null ],
+      [ "Target data", "index.html#autotoc_md24", null ],
+      [ "Engineering data", "index.html#autotoc_md25", null ],
+      [ "Configuration", "index.html#autotoc_md26", null ],
+      [ "Module", "index.html#autotoc_md27", null ],
+      [ "Library settings", "index.html#autotoc_md28", null ]
     ] ],
-    [ "History of changes", "index.html#autotoc_md28", null ],
-    [ "License", "index.html#autotoc_md29", null ],
+    [ "History of changes", "index.html#autotoc_md29", null ],
+    [ "License", "index.html#autotoc_md30", null ],
     [ "Classes", "annotated.html", [
       [ "Class List", "annotated.html", "annotated_dup" ],
       [ "Class Index", "classes.html", null ],
@@ -82,7 +83,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "_h_l_k___l_d2410_8cpp.html",
-"struct_h_l_k___l_d2410_1_1_a_c_kframe_distance_resolution.html#a541b3be336408719beb31e52bcf55446"
+"struct_h_l_k___l_d2410_1_1_a_c_kframe_distance_resolution.html#a08e9fde564a24a37b5b2dd2c54fe7473"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

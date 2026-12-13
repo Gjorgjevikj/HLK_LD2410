@@ -11,6 +11,8 @@ The library covers both sides of the serial protocol:
 - **Reading:** target state, distance and signal energy of the moving and of the stationary target; in engineering mode also the energy in every distance gate, the light level and the state of the OUT pin.
 - **Configuring:** detection range, sensitivity per gate, no-person delay, distance resolution, engineering mode, light-assisted OUT pin, baud rate, Bluetooth, factory reset and restart.
 
+The [`radar_web`](#web-interface) example does both in the browser: it shows the live data and changes the settings on a web page hosted on the ESP32 itself.
+
 | HLK-LD2410B | HLK-LD2410C | Ai-Thinker RD-01 |
 |:---:|:---:|:---:|
 | ![HLK-LD2410B module](extras/HLK-LD2410-006.jpg) | ![HLK-LD2410C module](extras/HLK-LD2410-C-001.jpg) | ![Ai-Thinker RD-01 module](extras/pp_4516630_1200x1200.webp) |
@@ -20,7 +22,7 @@ The library covers both sides of the serial protocol:
 
 This library was developed from scratch, based on the manufacturer datasheet(s). It was initially tested and documented during the winter of 2024, using only natural intelligence at that time 🙂
 
-It was used for data collection in research projects on human activity recognition (HAR) with the ESP32, only for setting up the radar and for reading it in engineering mode. Version 0.9.5 added a more robust frame parser, the remaining commands of the protocol, more examples and automated tests.
+It was used for data collection in research projects on human activity recognition (HAR) with the ESP32, only for setting up the radar and for reading it in engineering mode. Version 1.0 has a more robust frame parser, the remaining commands of the protocol, a web interface, more examples and automated tests.
 
 ### Protocol documents
 
@@ -216,13 +218,13 @@ The radar stores these settings, they are kept without power. There is no need t
 <a name="examples"></a>
 ### Examples
 
-Start with `radar_menu` if you have a new module.
+Start with `radar_menu` if you have a new module, or with `radar_web` if you prefer a graphical interface.
 
 | Example | What it does |
 |---|---|
 | `basic_presence` | Prints the presence state whenever it changes |
 | `radar_menu` | Menu on the serial monitor for reading and configuring the radar. Finds the baud rate, checks which commands the module supports and offers only those. Prints every library call with its result |
-| `radar_web` | Web interface hosted on an ESP32: live energy of the distance gates with thresholds to drag, time graph, almost all the settings, and a window with the raw bytes. Joins your Wi-Fi network, or starts its own if no name is given in the sketch. Needs the libraries **ESP Async WebServer** and **Async TCP**, both by ESP32Async |
+| `radar_web` | [Web interface](#web-interface) hosted on the ESP32: live data, settings and raw bytes. Needs two more libraries |
 | `engineering_plot` | Shows the energy per gate in the Serial Plotter |
 | `configure_and_persist` | Changes settings, verifies them and checks that they survive a restart. **Ends with a factory reset** of the radar, see `RESET_DEFAULTS` in the sketch |
 | `aux_light_control` | Light-assisted control of the OUT pin, for example presence only when it is dark |
@@ -231,6 +233,26 @@ Start with `radar_menu` if you have a new module.
 | `auto_threshold` | Automatic threshold calibration (untested, see [Limitations](#limitations)) |
 | `persistence_check` | Test: are all the settings kept after a power cycle |
 | `soak_test` | Test: counts lost and bad frames over a longer time |
+
+<a name="web-interface"></a>
+### Web interface
+
+The `radar_web` example turns the ESP32 into a small web server. Its page shows what the radar is reporting and configures the module, on a computer or on a phone:
+
+![Web interface of the radar_web example](extras/ld2410web.png)
+
+- The bars are the energy of the moving and of the stationary target in every distance gate. Drag the round handles to change the thresholds, then press *Apply*.
+- The graph shows the distances and the energies of the last minutes.
+- The other settings are on the right: baud rate, range, resolution, light-assisted OUT pin, Bluetooth, restart and factory reset. The page offers only what the module supports.
+- The window at the bottom shows the raw bytes as the radar sends them. It can be minimized or turned off.
+
+To use it:
+
+1. Install the libraries **ESP Async WebServer** and **Async TCP**, both by ESP32Async, with the Library Manager.
+2. Enter the name and the password of your Wi-Fi network at the top of the sketch. If you leave the name empty, the ESP32 starts its own network `LD2410-Radar`.
+3. Upload the sketch and open `http://ld2410.local`, or the address printed on the serial monitor. On its own network the address is `http://192.168.4.1`.
+
+As delivered, the page has no login and the own network has no password, so anyone nearby can change the settings of the radar. Set `PAGE_USER` and `PAGE_PASSWORD`, and `AP_PASSWORD` for the own network, to prevent that.
 
 <a name="how-it-works"></a>
 ## How it works
@@ -409,6 +431,7 @@ The functions that return `bool` return `true` if the radar confirmed the comman
 
 | Version | Date | Changes |
 |---|---|---|
+| 1.0.0 | 13.12.2026 | New example `radar_web`: web interface hosted on the ESP32. No changes in the library functions |
 | 0.9.5 | 12.12.2026 | New frame parser that checks every frame and recovers from damaged ones. Light level, OUT pin state and light-assisted control, Bluetooth password, automatic threshold calibration (untested), protocol version. Run-time logger. ACKs matched to their command, retries when entering configuration mode, pause between commands set per object. Default ACK timeout 50 ms (was 120 ms). New examples and automated tests |
 | 0.9.3 | 31.01.2024 | Changes in low level reading, timing between commands to support the RD-01 |
 | 0.9.2 | 25.01.2024 | Distance resolution, Bluetooth, MAC address. Fixed a bug in the reset function |

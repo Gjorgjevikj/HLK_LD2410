@@ -1,11 +1,11 @@
 /**
   @file
-  HLK-LD2410 library v 0.9.5
+  HLK-LD2410 library v 1.0.0
   Name: HLK_LD2410
   Purpose: Arduino library for the Hi-Link LD2410 24 GHz FMCW radar sensor (also supports Ai-Thinker RD-01)
 
   @author Dejan Gjorgjevikj
-  @version 0.9.5, 12/2026
+  @version 1.0.0, 12/2026
 
   This sensor is a Frequency Modulated Continuous Wave radar, which makes it good for presence detection and its sensitivity at different ranges to both static and moving targets can be configured.
 
@@ -69,6 +69,7 @@ History of changes:
     12.12.2026 - v0.9.5 frame parser rewritten as a state machine with frame validation and resync, per-instance inter-command delay,
                         light level / OUT state and light-assisted OUT control, runtime logger, ACK matched to its command and enableConfigMode() retries,
                         Bluetooth password, automatic threshold calibration (UNTESTED)
+    13.12.2026 - v1.0.0 added the example radar_web (web interface hosted on the ESP32), no changes in the library functions
 
 License:
   Released under the GNU General Public License v3.0 (GPL-3.0),
@@ -86,7 +87,7 @@ https://github.com/Gjorgjevikj/HLK_LD2410.git
 #define _HLK_LD2410_h
 #include <Arduino.h>
 
-#define HLK_LD_LIB_VERSION 0.9.5
+#define HLK_LD_LIB_VERSION 1.0.0
 
 #ifndef _LOG_LEVEL
 #define _LOG_LEVEL 2

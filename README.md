@@ -22,7 +22,7 @@ The [`radar_web`](#web-interface) example does both in the browser: it shows the
 
 This library was developed from scratch, based on the manufacturer datasheet(s). It was initially tested and documented during the winter of 2024, using only natural intelligence at that time 🙂
 
-It was used for data collection in research projects on human activity recognition (HAR) with the ESP32, only for setting up the radar and for reading it in engineering mode. Version 1.0 has a more robust frame parser, the remaining commands of the protocol, a web interface, more examples and automated tests.
+It was used for data collection in research projects on human activity recognition (HAR) with the ESP32, only for setting up the radar parameters and reading the response in engineering mode. Version 1.0 has a more robust frame parser, the few remaining commands of the protocol, a web interface, more examples and automated tests.
 
 ### Protocol documents
 

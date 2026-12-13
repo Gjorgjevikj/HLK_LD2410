@@ -1,4 +1,2 @@
 /* added to the Doxygen style: pictures not wider than the page or the table cell */
 .contents img { max-width: 100%; }
-/* this picture has wide white margins and would be larger than the others */
-.contents img[src^="pp_4516630"] { width: 600px; }

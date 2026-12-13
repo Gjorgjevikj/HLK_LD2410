@@ -108,7 +108,7 @@ Contents</h1>
 <p ><a class="anchor" id="installation"></a> </p>
 <h1><a class="anchor" id="autotoc_md4"></a>
 Installation</h1>
-<p >The library needs the <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html">ESP32 board package</a> and no other libraries.</p>
+<p >The library needs the <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html">ESP32 board package</a> and no other libraries. Only the <code>radar_web</code> example needs two more, see <a class="el" href="index.html#examples">Examples</a>.</p>
 <p ><b>Arduino IDE, Library Manager:</b> open <em>Tools &gt; Manage Libraries...</em>, search for <code><a class="el" href="class_h_l_k___l_d2410.html" title="The radar sensor, connected to a UART. One object per sensor, see begin() and read()">HLK_LD2410</a></code> and click <em>Install</em>. If it is not listed, use the ZIP file.</p>
 <p ><b>Arduino IDE, ZIP file:</b> on the GitHub page choose <em>Code &gt; Download ZIP</em>, then in the IDE <em>Sketch &gt; Include Library &gt; Add .ZIP Library...</em></p>
 <p ><b>Git:</b> clone it into the <code>libraries</code> folder of your sketchbook:</p>
@@ -282,6 +282,7 @@ Changing the settings</h2>
 <div class="ttc" id="astruct_h_l_k___l_d2410_1_1_radar_parameters_html_a73ef4b2a6ed2a274c1d946c7083db653"><div class="ttname"><a href="struct_h_l_k___l_d2410_1_1_radar_parameters.html#a73ef4b2a6ed2a274c1d946c7083db653">HLK_LD2410::RadarParameters::noPersonDuration</a></div><div class="ttdeci">uint16_t noPersonDuration</div><div class="ttdoc">seconds without a target before &quot;no person&quot; is signalled; bytes 33-34</div><div class="ttdef"><b>Definition:</b> HLK_LD2410.h:499</div></div>
 <div class="ttc" id="astruct_h_l_k___l_d2410_1_1_radar_parameters_html_ad99b910385d85b173881717a074343ad"><div class="ttname"><a href="struct_h_l_k___l_d2410_1_1_radar_parameters.html#ad99b910385d85b173881717a074343ad">HLK_LD2410::RadarParameters::maxMovingDistanceGateN</a></div><div class="ttdeci">uint8_t maxMovingDistanceGateN</div><div class="ttdoc">highest gate used for moving targets; byte 13</div><div class="ttdef"><b>Definition:</b> HLK_LD2410.h:495</div></div>
 </div><!-- fragment --><p >The radar stores these settings, they are kept without power. There is no need to write them at every start.</p>
+<p ><a class="anchor" id="examples"></a> </p>
 <h2><a class="anchor" id="autotoc_md12"></a>
 Examples</h2>
 <p >Start with <code>radar_menu</code> if you have a new module.</p>
@@ -293,20 +294,22 @@ Examples</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>radar_menu</code>   </td><td class="markdownTableBodyNone">Menu on the serial monitor for reading and configuring the radar. Finds the baud rate, checks which commands the module supports and offers only those. Prints every library call with its result    </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><code>radar_web</code>   </td><td class="markdownTableBodyNone">Web interface hosted on an ESP32: live energy of the distance gates with thresholds to drag, time graph, almost all the settings, and a window with the raw bytes. Joins your Wi-Fi network, or starts its own if no name is given in the sketch. Needs the libraries <b>ESP Async WebServer</b> and <b>Async TCP</b>, both by ESP32Async    </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>engineering_plot</code>   </td><td class="markdownTableBodyNone">Shows the energy per gate in the Serial Plotter    </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>configure_and_persist</code>   </td><td class="markdownTableBodyNone">Changes settings, verifies them and checks that they survive a restart. <b>Ends with a factory reset</b> of the radar, see <code>RESET_DEFAULTS</code> in the sketch    </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>aux_light_control</code>   </td><td class="markdownTableBodyNone">Light-assisted control of the OUT pin, for example presence only when it is dark    </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>rd01_module</code>   </td><td class="markdownTableBodyNone">Using the Ai-Thinker RD-01    </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>ack_timing</code>   </td><td class="markdownTableBodyNone">Measures how fast your module answers and suggests values for the timing    </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><code>auto_threshold</code>   </td><td class="markdownTableBodyNone">Automatic threshold calibration (untested, see <a class="el" href="index.html#limitations">Limitations</a>)    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><code>persistence_check</code>   </td><td class="markdownTableBodyNone">Test: are all the settings kept after a power cycle    </td></tr>
+<td class="markdownTableBodyNone"><code>auto_threshold</code>   </td><td class="markdownTableBodyNone">Automatic threshold calibration (untested, see <a class="el" href="index.html#limitations">Limitations</a>)    </td></tr>
 <tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><code>persistence_check</code>   </td><td class="markdownTableBodyNone">Test: are all the settings kept after a power cycle    </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>soak_test</code>   </td><td class="markdownTableBodyNone">Test: counts lost and bad frames over a longer time   </td></tr>
 </table>
 <p ><a class="anchor" id="how-it-works"></a> </p>

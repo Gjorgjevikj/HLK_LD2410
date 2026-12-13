@@ -44,7 +44,7 @@ It was used for data collection in research projects on human activity recogniti
 <a name="installation"></a>
 ## Installation
 
-The library needs the [ESP32 board package](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) and no other libraries.
+The library needs the [ESP32 board package](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) and no other libraries. Only the `radar_web` example needs two more, see [Examples](#examples).
 
 **Arduino IDE, Library Manager:** open *Tools > Manage Libraries...*, search for `HLK_LD2410` and click *Install*. If it is not listed, use the ZIP file.
 
@@ -213,6 +213,7 @@ void loop()
 
 The radar stores these settings, they are kept without power. There is no need to write them at every start.
 
+<a name="examples"></a>
 ### Examples
 
 Start with `radar_menu` if you have a new module.
@@ -221,6 +222,7 @@ Start with `radar_menu` if you have a new module.
 |---|---|
 | `basic_presence` | Prints the presence state whenever it changes |
 | `radar_menu` | Menu on the serial monitor for reading and configuring the radar. Finds the baud rate, checks which commands the module supports and offers only those. Prints every library call with its result |
+| `radar_web` | Web interface hosted on an ESP32: live energy of the distance gates with thresholds to drag, time graph, almost all the settings, and a window with the raw bytes. Joins your Wi-Fi network, or starts its own if no name is given in the sketch. Needs the libraries **ESP Async WebServer** and **Async TCP**, both by ESP32Async |
 | `engineering_plot` | Shows the energy per gate in the Serial Plotter |
 | `configure_and_persist` | Changes settings, verifies them and checks that they survive a restart. **Ends with a factory reset** of the radar, see `RESET_DEFAULTS` in the sketch |
 | `aux_light_control` | Light-assisted control of the OUT pin, for example presence only when it is dark |

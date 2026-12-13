@@ -18,6 +18,9 @@ jobs:
               source-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
           libraries: |
             - source-path: ./
+            # for the radar_web example
+            - name: ESP Async WebServer
+            - name: Async TCP
           sketch-paths: |
             - examples
           enable-warnings-report: true

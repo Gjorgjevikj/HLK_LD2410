@@ -1,4 +1,4 @@
-# HLK_LD2410
+# ![HLK-LD2410libLogo](extras/logo.png) HLK_LD2410
 
 [![CI](https://github.com/Gjorgjevikj/HLK_LD2410/actions/workflows/ci.yml/badge.svg)](https://github.com/Gjorgjevikj/HLK_LD2410/actions/workflows/ci.yml)
 

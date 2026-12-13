@@ -30,7 +30,7 @@ Usage:
     @endcode
   - call radar.read() often in loop(); it processes all received bytes and never blocks
   - then read the data of the last complete frame with the getters: movingTarget(), stationaryTarget(),
-    detectionDistance(), movementEnergyAtDistance(gate), ... ; frameStartMillis() changes when a new data frame arrives,
+    detectionDistance(), movementEnergyAtDistance(gate), ... ; newData() tells when a new data frame has arrived,
     hasTargetData() / hasEngineeringData() tell which getters return valid data
   - the configuration functions (set...(), req...(), enable.../disable...()) enter configuration mode by themselves
     and leave it afterwards; for several commands in one session call enableConfigMode() before and
@@ -44,7 +44,7 @@ Known limitations:
   - little endian targets only (all common Arduino platforms): the frames are mapped onto packed structs
   - the configuration functions block: up to the frame timeout per command (3 x for entering configuration mode)
   - while in configuration mode the sensor does not report targets; the getters go on returning the last data
-    (check millis() - frameStartMillis() for its age)
+    (check millis() - dataMillis() for its age)
   - only the last complete frame is kept; if read() is not called often enough the UART receive buffer can overflow
     and frames are lost (on ESP32 a larger buffer helps, e.g. Serial1.setRxBufferSize(1024))
   - parameter values are not range checked (gates 2..8, sensitivity 0..100, duration 0..65535 s)
@@ -74,8 +74,16 @@ History of changes:
     13.12.2026 - v1.0.0 added the example radar_web (web interface hosted on the ESP32), no changes in the library functions
     13.12.2026 - v1.1.0 frames read through a circular buffer in blocks, separate buffers for the last data frame and the last ACK:
                         the getters keep the target data during configuration, frameType() describes the last data frame (never ACK_FRAME),
-                        frameStartMillis() is the time the data frame was completed, new ackMillis(), no old data after restart(),
-                        RECEIVE_BUFFER_SIZE replaced by the build flags HLK_LD2410_RING_SIZE and HLK_LD2410_MAX_FRAME, ACKs longer than 64 bytes rejected
+                        frameStartMillis() renamed to dataMillis() (old name deprecated), the time the data frame was completed,
+                        frameType() / frameStartMillis() without parameter (CURRENT_FRAME, FrameCL removed), new ackMillis(),
+                        no old data after restart(),
+                        RECEIVE_BUFFER_SIZE replaced by the build flags HLK_LD2410_RING_SIZE and HLK_LD2410_MAX_FRAME, ACKs longer than 64 bytes rejected,
+                        new newData(), reqParameters(p), reqFirmwareVersion(v), reqMacAddress(m), baudValue(), baudCode(),
+                        one path for all configuration commands (every read checks the ACK length, no second inter-command delay
+                        before ending the configuration mode), removed the unused readAckFrame(), String dump overloads,
+                        FrameHeadByte and three FrameField values; write() (now sendRaw()), sendCommand(), commandAccknowledged(),
+                        setParameters() private, new lastAckReply(), lastAckStatus(); dumpFrame(Print&) and dumpAckFrame(Print&)
+                        replace _dumpLastFrame(), _dumpCurrentFrame(), _dumpFrame(); version macros HLK_LD2410_VERSION(_MAJOR/_MINOR/_PATCH)
 
 License:
   Released under the GNU General Public License v3.0 (GPL-3.0),
@@ -93,7 +101,11 @@ https://github.com/Gjorgjevikj/HLK_LD2410.git
 #define _HLK_LD2410_h
 #include <Arduino.h>
 
-#define HLK_LD_LIB_VERSION 1.1.0
+#define HLK_LD2410_VERSION "1.1.0" ///< the version of the library as text
+#define HLK_LD2410_VERSION_MAJOR 1
+#define HLK_LD2410_VERSION_MINOR 1
+#define HLK_LD2410_VERSION_PATCH 0
+#define HLK_LD_LIB_VERSION 1.1.0 // deprecated: not usable as a value, use the macros above
 
 #ifndef _LOG_LEVEL
 #define _LOG_LEVEL 2
@@ -143,7 +155,7 @@ https://github.com/Gjorgjevikj/HLK_LD2410.git
 #define R_LOG_DEBUG(msg) { }
 #endif
 #if HLK_LD2410_LOG_LEVEL >= 7
-#define DEBUG_DUMP_FRAME(buf, len, pre, post) { if (logOut && logLevel >= LOG_FRAMES) _dumpFrame(buf, len, pre, post, *logOut); }
+#define DEBUG_DUMP_FRAME(buf, len, pre, post) { if (logOut && logLevel >= LOG_FRAMES) dumpBytes(buf, len, pre, post, *logOut); }
 #else
 #define DEBUG_DUMP_FRAME(buf, len, pre, post) { }
 #endif
@@ -186,11 +198,11 @@ public:
     /// </summary>
     enum FrameType : uint8_t 
     { 
-        UNIDENTIFIED_FRAME  = 0x00, ///< the frame being received is too short to tell its type
+        UNIDENTIFIED_FRAME  = 0x00, ///< not returned since 1.1.0, kept for compatibility
         ENGINEERING_DATA    = 0x01, ///< target data and the energy per gate, light level, OUT state
         BASIC_DATA          = 0x02, ///< target data only
         UNKNOWN_DATA_FORMAT = 0x0f, ///< not used
-        ACK_FRAME           = 0xff, ///< answer to a command
+        ACK_FRAME           = 0xff, ///< answer to a command - not returned by frameType() since 1.1.0 (see ackMillis())
         UNKNOWN_FRAME       = 0xfe  ///< no valid frame (also before the first one is received)
     };
     /// <summary>
@@ -226,6 +238,7 @@ public:
     /// </summary>
     enum BaudRate : uint16_t
     {
+        BAUD_UNKNOWN = 0X0000, ///< not a baud rate of the radar (returned by baudCode())
         BAUD_9600   = 0X0001,
         BAUD_19200  = 0X0002,
         BAUD_38400  = 0X0003,
@@ -265,20 +278,9 @@ public:
     /// </summary>
     enum FrameField : uint32_t
     {
-        CMD_FRAME_HEADER  = 0xFAFBFCFD,
-        CMD_FRAME_TRAILER = 0x01020304,
-        ACK_FRAME_HEADER  = 0xFAFBFCFD,
-        ACK_FRAME_TRAILER = 0x01020304,
-        DAT_FRAME_HEADER  = 0xF1F2F3F4,
-        DAT_FRAME_TRAILER = 0xF5F6F7F8
-    };
-    /// <summary>
-    /// First byte of the frame header - a frame can start only with one of these
-    /// </summary>
-    enum FrameHeadByte : uint8_t
-    {
-        ACK_FRAME_HEAD_BYTE = 0xfd,
-        DAT_FRAME_HEAD_BYTE = 0xf4
+        CMD_FRAME_HEADER  = 0xFAFBFCFD, ///< header of the command and ACK frames
+        CMD_FRAME_TRAILER = 0x01020304, ///< trailer of the command and ACK frames
+        DAT_FRAME_HEADER  = 0xF1F2F3F4  ///< header of the data frames
     };
     /// <summary>
     /// Bluetooth on / off for setBluetooth()
@@ -333,15 +335,6 @@ public:
         AUTO_THRESHOLD_RUNNING = 0x0001, ///< measuring the background - keep the area empty
         AUTO_THRESHOLD_DONE    = 0x0002, ///< finished, the new thresholds are in use
         AUTO_THRESHOLD_ERROR   = 0xFFFF  ///< the query failed (no ACK, or the firmware does not support it)
-    };
-
-    /// <summary>
-    /// Frame selector for frameType() and frameStartMillis(): the frame being received or the last completely received one
-    /// </summary>
-    enum FrameCL : bool
-    {
-        CURRENT_FRAME = false, ///< the frame being received
-        LAST_FRAME = true      ///< the last completely received frame
     };
 
 #pragma pack (1)
@@ -624,15 +617,6 @@ public:
 #pragma pack (0)
 
 public:
-    /*
-    const FrameMarkerType headerCMD = { 0xFAFBFCFD };
-    const FrameMarkerType trailerCMD = { 0x01020304 };
-    const FrameMarkerType headerACK = { 0xFAFBFCFD };
-    const FrameMarkerType trailerACK = { 0x01020304 };
-    const FrameMarkerType headerDAT = { 0xF1F2F3F4 };
-    const FrameMarkerType trailerDAT = { 0xF5F6F7F8 };
-    */
-    
     /// <summary>
     /// Creates the object, nothing is sent to the sensor. Call begin() before using the other functions
     /// </summary>
@@ -692,6 +676,20 @@ public:
     /// }</param>
     /// <returns>true on success</returns>
     bool setBaudRate(BaudRate rate) { return sendCommand(SET_BAUDRATE, rate); }
+
+    /// <summary>
+    /// Returns the speed in baud of a baud rate code
+    /// </summary>
+    /// <param name="rate">BAUD_9600 ... BAUD_460800</param>
+    /// <returns>the speed in baud (e.g. 256000 for BAUD_256000), 0 for BAUD_UNKNOWN or an invalid code</returns>
+    static unsigned long baudValue(BaudRate rate);
+
+    /// <summary>
+    /// Returns the baud rate code of a speed in baud
+    /// </summary>
+    /// <param name="speed">speed in baud, e.g. 256000</param>
+    /// <returns>the code for setBaudRate() (e.g. BAUD_256000), BAUD_UNKNOWN if the radar does not support the speed</returns>
+    static BaudRate baudCode(unsigned long speed);
     
     /// <summary>
     /// Enables the Engineering mode on the radar sensor  
@@ -737,12 +735,28 @@ public:
     FirmwareVersion reqFirmwareVersion();
 
     /// <summary>
+    /// Reads the firmware version of the radar sensor
+    /// </summary>
+    /// <remarks>The same as reqFirmwareVersion(), but tells whether the reading succeeded</remarks>
+    /// <param name="version">receives the version, unchanged if the reading failed</param>
+    /// <returns>true on success</returns>
+    bool reqFirmwareVersion(FirmwareVersion& version);
+
+    /// <summary>
     /// Returns the parameters of the radar sensor
     /// </summary>
     /// <remarks>Sends the Read Parameter command to the sensor and waits for reply from the sensor</remarks>
     /// <remarks>If the sensor was already in command mode before calling this function it will remain in command mode</remarks>
     /// <returns><see cref="HLK_LD2410::RadarParameters">RadarParameters</see> containing all the parameters of the sensor (highest gates, sensitivity per gate, no-person duration), all 0 if reading failed</returns>
     RadarParameters reqParameters();
+
+    /// <summary>
+    /// Reads the parameters of the radar sensor
+    /// </summary>
+    /// <remarks>The same as reqParameters(), but tells whether the reading succeeded</remarks>
+    /// <param name="parameters">receives the parameters, unchanged if the reading failed</param>
+    /// <returns>true on success</returns>
+    bool reqParameters(RadarParameters& parameters);
 
     /// <summary>
     /// Sets the maximum distance and no-person duration for the radar sensor
@@ -878,24 +892,37 @@ public:
     MACaddress reqMacAddress();
 
     /// <summary>
+    /// Reads the Bluetooth MAC address of the radar sensor
+    /// </summary>
+    /// <remarks>The same as reqMacAddress(), but tells whether the reading succeeded</remarks>
+    /// <param name="mac">receives the MAC address, unchanged if the reading failed</param>
+    /// <returns>true on success</returns>
+    bool reqMacAddress(MACaddress& mac);
+
+    /// <summary>
     /// Reads the data coming from the radar sensor
     /// </summary>
     /// <remarks>Takes the bytes received from the radar and processes all the complete frames, never blocks.
     /// To be called repeatedly in the loop()</remarks>
     /// <remarks>A frame can also be completed from bytes taken earlier (e.g. right after a configuration command),
-    /// so use frameStartMillis() and not the return value to detect a new frame</remarks>
+    /// so use newData() and not the return value to detect a new frame</remarks>
     /// <returns>number of bytes taken from the UART</returns>
     int read();
 
     /// <summary>
     /// Returns the time (millis) when the last data frame was received
     /// </summary>
-    /// <remarks>Changes with every new data frame (not with ACK frames), so it can be used to detect new data and its age.
-    /// It is taken when read() completes the frame, so it includes the delay until read() is called.</remarks>
-    /// <param name="frame">LAST_FRAME (default) for the last data frame; CURRENT_FRAME (not recommended, kept for
-    /// compatibility) returns the time when bytes were last taken from the UART</param>
+    /// <remarks>Taken when read() (or a configuration function) completes the frame, so it includes the delay until
+    /// read() is called. Changes with every new data frame (not with ACK frames, see ackMillis()). Use it for the age
+    /// of the data, and newData() to detect new data.</remarks>
     /// <returns>time in milliseconds, 0 before the first data frame</returns>
-    unsigned long frameStartMillis(bool frame = true) const { return frame ? dataFrameTS : lastFillTS; }
+    unsigned long dataMillis() const { return dataFrameTS; }
+
+    /// <summary>
+    /// Deprecated: the old name of dataMillis() (it is the time the frame was completed, not started)
+    /// </summary>
+    /// <returns>dataMillis()</returns>
+    [[deprecated("use dataMillis()")]] unsigned long frameStartMillis() const { return dataFrameTS; }
 
     /// <summary>
     /// Returns the time (millis) when the last ACK frame was received
@@ -904,23 +931,21 @@ public:
     unsigned long ackMillis() const { return ackFrameTS; }
 
     /// <summary>
-    /// Returns the type of the current/last frame 
+    /// Tells whether a new data frame has been received since the last call
     /// </summary>
-    /// <remarks>can select current or previous frame</remarks>
-    /// <remarks>LAST_FRAME is the last data frame (ACK frames have their own buffer), so it is BASIC_DATA, ENGINEERING_DATA
-    /// or UNKNOWN_FRAME (no data frame yet, e.g. after begin() or restart()); CURRENT_FRAME can also be ACK_FRAME</remarks>
-    /// <param name="frame">frame selector: true (default) for the last data frame / false for the frame being received</param>
-    /// <returns>FrameType value  
-    /// <list type="bullet">
-    /// <item>UNIDENTIFIED_FRAME, </item>
-    /// <item>ENGINEERING_DATA, </item>
-    /// <item>BASIC_DATA, </item>
-    /// <item>UNKNOWN_DATA_FORMAT, </item>
-    /// <item>ACK_FRAME, </item>
-    /// <item>UNKNOWN_FRAME </item>
-    /// </list>
-    /// </returns>
-    FrameType frameType(bool frame = HLK_LD2410::LAST_FRAME) const; // type of the last completely received frame by default
+    /// <remarks>Call it after read(): it returns true once for every new data frame (if several frames came in
+    /// between, once for all of them; the getters return the last one). Also counts the data frames received
+    /// while a configuration function was waiting for its ACK. False after begin() and restart() until the
+    /// first new data frame.</remarks>
+    /// <returns>true if there is a data frame that was not reported yet</returns>
+    bool newData() { const bool n = newDataFlag; newDataFlag = false; return n; }
+
+    /// <summary>
+    /// Returns the type of the last data frame
+    /// </summary>
+    /// <remarks>ACK frames have their own buffer and do not change it</remarks>
+    /// <returns>BASIC_DATA, ENGINEERING_DATA, or UNKNOWN_FRAME before the first data frame (after begin() and restart())</returns>
+    FrameType frameType() const;
 
     /// Number of distance gates reported in engineering mode (gates 0..8)
     static const int GATES = sizeof(EngineeringFrame::movementDistanceEnergy);
@@ -932,7 +957,7 @@ public:
     /// <returns>true if the target getters return valid data</returns>
     bool hasTargetData() const
     {
-        const FrameType t = frameType(LAST_FRAME);
+        const FrameType t = frameType();
         return t == BASIC_DATA || t == ENGINEERING_DATA;
     }
 
@@ -940,7 +965,7 @@ public:
     /// Is engineering data available (the last data frame is an engineering data frame)
     /// </summary>
     /// <returns>true if the per-gate getters (maxMovingDistanceGates, movementEnergyAtDistance, ...) return valid data</returns>
-    bool hasEngineeringData() const { return frameType(LAST_FRAME) == ENGINEERING_DATA; }
+    bool hasEngineeringData() const { return frameType() == ENGINEERING_DATA; }
 
     /// <summary>
     /// Enter the configuration mode of the radar sensor
@@ -1064,142 +1089,52 @@ public:
     /// <returns>true if the OUT pin signals presence (false if the last frame is not an engineering frame)</returns>
     bool outPinState() const { return hasEngineeringData() && eng()->outState != 0; }
     
-//private:
-
     /// <summary>
-    /// Sends raw data to the sensor
+    /// LOW LEVEL: sends a raw command frame to the sensor
     /// </summary>
-    /// <remarks>Waits until the inter command delay since the previous command has passed, returns when all the bytes are sent</remarks>
-    /// <param name="data">pointer to the data buffer</param>
+    /// <remarks>For measuring and testing tools (see the example ack_timing): the bytes are sent as they are, the
+    /// configuration mode is not entered and the ACK is not awaited. Call read() and compare ackMillis() to see the ACK
+    /// arrive, then check it with lastAckReply() and lastAckStatus(). Waits until the inter-command delay since the
+    /// previous command has passed, returns when all the bytes have been sent.</remarks>
+    /// <param name="data">the complete frame (header, length, command word, value, trailer)</param>
     /// <param name="size">number of bytes to send</param>
-    void write(const uint8_t* data, int size);
+    void sendRaw(const uint8_t* data, int size);
 
     /// <summary>
-    /// Waits for the response from the radar (ACK frame) after issuing a command to the radar
+    /// LOW LEVEL: the reply word of the last ACK frame (the command word | 0x0100)
     /// </summary>
-    /// <remarks>Processes the incoming frames until the ACK frame of the given command is received (it is then in the
-    /// ACK buffer) or the frame timeout expires (one deadline for the whole wait). Data frames received meanwhile update
-    /// the target data; ACK frames of other commands (e.g. the late ACK of an earlier, timed out command) are skipped.</remarks>
-    /// <param name="cmd">the command whose ACK is expected</param>
-    /// <returns>true on success, false on timeout</returns>
-    bool readAckFrame(RadarCommand cmd);
+    /// <returns>e.g. 0x01A0 for the ACK of READ_FIRMWARE_VERSION, 0 before the first ACK (and after restart())</returns>
+    uint16_t lastAckReply() const { return ackCommand(lastAck); }
 
     /// <summary>
-    /// Waits for any ACK frame from the radar (see readAckFrame(cmd), which should be preferred)
+    /// LOW LEVEL: the status word of the last ACK frame
     /// </summary>
-    /// <returns>true on success, false on timeout</returns>
-    bool readAckFrame() { return waitForAck(0); }
+    /// <returns>0 success, 1 failure (0 also before the first ACK, check lastAckReply())</returns>
+    uint16_t lastAckStatus() const { return lastAck[8] | (lastAck[9] << 8); }
 
     /// <summary>
-    /// Issues a command to the radar
+    /// Prints the bytes of the last data frame in hexadecimal, e.g. [f4f3f2f10d0002aa...f8f7f6f5]
     /// </summary>
-    /// <remarks>Sends the given command to the radar sensor waits for the ACK frame and checks its validity</remarks>
-    /// <remarks>If the sensor was already in command mode before calling this function it will remain in command mode</remarks>
-    /// <param name="command">command to be sent (see <see cref="HLK_LD2410::RadarCommand">RadarCommand</see>)</param>
-    /// <returns>true on success</returns>
-    bool sendCommand(RadarCommand command);
+    /// <remarks>Always prints (not affected by _LOG_LEVEL or setLogger()); prints [] before the first data frame</remarks>
+    /// <param name="out">where to print, e.g. Serial</param>
+    void dumpFrame(Print& out) const;
 
     /// <summary>
-    /// Issues a command with parameter to the radar
+    /// Prints the bytes of the last ACK frame in hexadecimal, e.g. [fdfcfbfa0400a0010000...04030201]
     /// </summary>
-    /// <remarks>Sends the given command + parameter to the radar sensor waits for the ACK frame and checks its validity</remarks>
-    /// <remarks>If the sensor was already in command mode before calling this function it will remain in command mode</remarks>
-    /// <param name="command">command to be sent (see <see cref="HLK_LD2410::RadarCommand">RadarCommand</see>)</param>
-    /// <param name="value">value of the parameter</param>
-    /// <returns>true on success</returns>
-    bool sendCommand(RadarCommand command, uint16_t value);
-
-    /// <summary>
-    /// Checks the received ACK frame and ends the configuration mode if requested
-    /// </summary>
-    /// <remarks>Does not wait for the ACK frame: call readAckFrame(cmd) first and pass its result</remarks>
-    /// <param name="command">the command that was sent (see <see cref="HLK_LD2410::RadarCommand">RadarCommand</see>)</param>
-    /// <param name="AckFrameReceived">was an ACK frame successfully received</param>
-    /// <param name="remainInConfig">true to stay in configuration mode, false to leave it</param>
-    /// <returns>true if the radar acknowledged this command with the status success</returns>
-    bool commandAccknowledged(RadarCommand command, bool AckFrameReceived, bool remainInConfig);
-
-    /// <summary>
-    /// Setting the parameters of the radar sensor
-    /// </summary>
-    /// <remarks>Sends the command to the sensor for setting radar parameters + the values for the parameters and waits for reply from the sensor</remarks>
-    /// <remarks>If the sensor was already in command mode before calling this function it will remain in command mode</remarks>
-    /// <param name="command">command to be sent (see <see cref="HLK_LD2410::RadarCommand">RadarCommand</see>)</param>
-    /// <param name="par0">value for the first parameter (word 0x0000)</param>
-    /// <param name="par1">value for the second parameter (word 0x0001)</param>
-    /// <param name="par2">value for the third parameter (word 0x0002)</param>
-    /// <returns>true on success</returns>
-    bool setParameters(RadarCommand command, uint32_t par0, uint32_t par1, uint32_t par2);
-
-
-    /// <summary>
-    /// DEBUGGING: Dumps the bytes of the last data frame
-    /// </summary>
-    /// <remarks>Prints only if the frame dumps are compiled in (_LOG_LEVEL >= 7 build flag), otherwise does nothing,
-    /// so the calls can stay in a sketch</remarks>
-    /// <param name="label">text printed before the frame</param>
-    /// <param name="dumpStream">where to print</param>
-    void _dumpLastFrame(const char* label = "", Print& dumpStream = HLK_LD2410_DEBUG_STREAM) const {
-#if HLK_LD2410_LOG_LEVEL >= 7
-        dumpStream.print(label);
-        _dumpFrame(lastData, frameLength(lastData) <= DATA_BUFFER_SIZE ? frameLength(lastData) : DATA_BUFFER_SIZE, "[", "]", dumpStream);
-#else
-        (void)label; (void)dumpStream;
-#endif
-    }
-    /// <summary>
-    /// DEBUGGING: _dumpLastFrame() for a String label
-    /// </summary>
-    /// <param name="label">text printed before the frame</param>
-    /// <param name="dumpStream">where to print</param>
-    void _dumpLastFrame(const String& label, Print& dumpStream = HLK_LD2410_DEBUG_STREAM) const { _dumpLastFrame(label.c_str(), dumpStream); }
-
-    /// <summary>
-    /// DEBUGGING: Dumps the bytes of the current (ongoing) frame - the bytes waiting in the circular buffer
-    /// </summary>
-    /// <remarks>Prints only if the frame dumps are compiled in (_LOG_LEVEL >= 7 build flag), otherwise does nothing,
-    /// so the calls can stay in a sketch</remarks>
-    /// <param name="label">text printed before the frame</param>
-    /// <param name="dumpStream">where to print</param>
-    void _dumpCurrentFrame(const char* label = "", Print& dumpStream = HLK_LD2410_DEBUG_STREAM) const {
-#if HLK_LD2410_LOG_LEVEL >= 7
-        dumpStream.print(label);
-        dumpCurrent("[", "]", dumpStream);
-#else
-        (void)label; (void)dumpStream;
-#endif
-    }
-    /// <summary>
-    /// DEBUGGING: _dumpCurrentFrame() for a String label
-    /// </summary>
-    /// <param name="label">text printed before the frame</param>
-    /// <param name="dumpStream">where to print</param>
-    void _dumpCurrentFrame(const String& label, Print& dumpStream = HLK_LD2410_DEBUG_STREAM) const { _dumpCurrentFrame(label.c_str(), dumpStream); }
-
-    /// <summary>
-    /// DEBUGGING: Dumps a buffer as a frame
-    /// </summary>
-    /// <remarks>Always prints (it is not affected by _LOG_LEVEL)</remarks>
-    /// <remarks>pre / post are printed before / after the hex bytes; the const char* version allocates nothing
-    /// (all internal calls pass string literals), the const String& version is for String labels</remarks>
-    /// <param name="buff">the bytes</param>
-    /// <param name="len">number of bytes</param>
-    /// <param name="pre">printed before the bytes</param>
-    /// <param name="post">printed after the bytes</param>
-    /// <param name="dumpStream">where to print</param>
-    static void _dumpFrame(const uint8_t* buff, int len, const char* pre = "", const char* post = "", Print& dumpStream = HLK_LD2410_DEBUG_STREAM);
-    /// <summary>
-    /// DEBUGGING: _dumpFrame() for String labels
-    /// </summary>
-    /// <param name="buff">the bytes</param>
-    /// <param name="len">number of bytes</param>
-    /// <param name="pre">printed before the bytes</param>
-    /// <param name="post">printed after the bytes</param>
-    /// <param name="dumpStream">where to print</param>
-    static void _dumpFrame(const uint8_t* buff, int len, const String& pre, const String& post, Print& dumpStream = HLK_LD2410_DEBUG_STREAM)
-        { _dumpFrame(buff, len, pre.c_str(), post.c_str(), dumpStream); }
+    /// <remarks>Always prints (not affected by _LOG_LEVEL or setLogger()); prints [] before the first ACK frame</remarks>
+    /// <param name="out">where to print, e.g. Serial</param>
+    void dumpAckFrame(Print& out) const;
 
 private:
+    bool sendCommand(RadarCommand command);
+    bool sendCommand(RadarCommand command, uint16_t value);
+    // checks the ACK in the ACK buffer: the reply word of this command and the status success; leaves the configuration
+    // mode unless remainInConfig
+    bool commandAccknowledged(RadarCommand command, bool AckFrameReceived, bool remainInConfig);
+    bool setParameters(RadarCommand command, uint32_t par0, uint32_t par1, uint32_t par2);
+    // prints len bytes in hexadecimal between pre and post, ends the line
+    static void dumpBytes(const uint8_t* buff, int len, const char* pre, const char* post, Print& out);
     /// <summary>
     /// Empties the circular buffer, forgets the last data and ACK frames (their times are kept) and resets the
     /// configuration mode flag (nothing is sent to the sensor)
@@ -1221,6 +1156,7 @@ private:
     /// <summary>
     /// Number of received bytes in the circular buffer that have not been processed yet
     /// </summary>
+    void clearRing() { ringHead = ringTail = 0; }
     uint16_t ringCount() const { return static_cast<uint16_t>(ringHead - ringTail); }
     /// <summary>
     /// Returns a byte of the circular buffer
@@ -1260,7 +1196,12 @@ private:
     /// </summary>
     /// <param name="reply">the expected command reply word (command | 0x0100), 0 = any ACK</param>
     /// <returns>true if it has been received, false on timeout</returns>
-    bool waitForAck(uint16_t reply);
+    bool waitForAck(RadarCommand cmd);
+    uint16_t ackDataLength() const { return lastAck[4] | (lastAck[5] << 8); }
+    bool transact(const void* frame, size_t size, RadarCommand cmd, uint16_t minLength = 4,
+        void* out = nullptr, size_t outSize = 0, size_t outOffset = 0);
+    bool query(RadarCommand cmd, uint16_t minLength = 4, void* out = nullptr, size_t outSize = 0, size_t outOffset = 0);
+    void leaveConfigMode(bool wasInConfigMode);
     /// <summary>
     /// Returns the command reply word of an ACK frame
     /// </summary>
@@ -1276,7 +1217,7 @@ private:
         int n = ringCount() < HLK_LD2410_MAX_FRAME ? ringCount() : HLK_LD2410_MAX_FRAME;
         for (int i = 0; i < n; i++)
             tmp[i] = ringAt(i);
-        _dumpFrame(tmp, n, pre, post, dumpStream);
+        dumpBytes(tmp, n, pre, post, dumpStream);
     }
     /// <summary>
     /// Returns the last data frame as a basic data frame
@@ -1306,7 +1247,6 @@ private:
     uint16_t ringTail; ///< free running position of the oldest unprocessed byte
     unsigned long dataFrameTS; ///< millis() when the last data frame was received (completed)
     unsigned long ackFrameTS; ///< millis() when the last ACK frame was received (completed)
-    unsigned long lastFillTS; ///< millis() when bytes were last taken from the UART
     unsigned long frameTimeOut; ///< user settable - timeout in milliseconds to wait for reply (ACK frame) after issuing a command
     unsigned long interCommandDelay; ///< user settable - minimum time between issued commands to the radar (req for RD-01)
     unsigned long lastCommandIssuedAt; ///< the timestamp (milliseconds) when the last command was sent to the radar (per instance)
@@ -1314,6 +1254,7 @@ private:
     LogLevel logLevel; ///< the most detailed level printed
     uint16_t protocolVer; ///< protocol version from the ACK of the last enable config mode command (0 = not known)
     bool inConfigMode; ///< is the radar sensor in config mode
+    bool newDataFlag; ///< a data frame was received that newData() has not reported yet
 };
 
 #endif //_HLK_LD2410_h

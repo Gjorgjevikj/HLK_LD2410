@@ -21,7 +21,6 @@
 #define ACK_TIMEOUT_MS 100        // the RD-01 may answer slower than the LD2410
 
 HLK_LD2410 radar;
-unsigned long lastFrameTS = 0;
 unsigned long lastPrint = 0;
 
 void setup()
@@ -55,10 +54,8 @@ void setup()
 void loop()
 {
     radar.read();
-    HLK_LD2410::FrameType ft = radar.frameType();
-    if (radar.frameStartMillis() != lastFrameTS && (ft == HLK_LD2410::BASIC_DATA || ft == HLK_LD2410::ENGINEERING_DATA))
+    if (radar.newData())
     {
-        lastFrameTS = radar.frameStartMillis();
         if (millis() - lastPrint >= 500) // print twice per second
         {
             lastPrint = millis();

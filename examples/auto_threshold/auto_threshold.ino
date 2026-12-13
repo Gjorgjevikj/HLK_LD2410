@@ -28,8 +28,8 @@ HLK_LD2410 radar;
 
 void printSensitivities(const char* title)
 {
-    HLK_LD2410::RadarParameters p = radar.reqParameters();
-    if (p.maxDistanceGateN == 0)
+    HLK_LD2410::RadarParameters p;
+    if (!radar.reqParameters(p))
     {
         Serial.printf("%s: reading the parameters failed\n", title);
         return;

@@ -6,24 +6,25 @@ constexpr uint8_t HLK_LD2410::DAT_FOOT[4];
 constexpr uint8_t HLK_LD2410::ACK_HEAD[4];
 constexpr uint8_t HLK_LD2410::ACK_FOOT[4];
 
-HLK_LD2410::HLK_LD2410() : radarUART(nullptr), dataFrameTS(0), ackFrameTS(0), lastFillTS(0),
+HLK_LD2410::HLK_LD2410() : radarUART(nullptr), dataFrameTS(0), ackFrameTS(0),
     frameTimeOut(50), interCommandDelay(0), lastCommandIssuedAt(0),
 #if defined(ARDUINO_ARCH_ESP32) || defined(ARDUINO_ARCH_ESP8266) || defined(ESP32) || defined(ESP8266)
-    logOut(&HLK_LD2410_DEBUG_STREAM), logLevel(LOG_WARN) // as before: warnings on Serial
+    logOut(&HLK_LD2410_DEBUG_STREAM), logLevel(LOG_WARN), // as before: warnings on Serial
 #else
-    logOut(nullptr), logLevel(LOG_OFF) // off until setLogger(): on boards with one UART Serial may be wired to the radar
+    logOut(nullptr), logLevel(LOG_OFF), // off until setLogger(): on boards with one UART Serial may be wired to the radar
 #endif
+    protocolVer(0)
 {
-    protocolVer = 0;
     init();
 }
 
 // empties the circular buffer and forgets the last frames - the times are kept, so a sketch comparing
-// frameStartMillis() does not take the change for a new frame (the type of the empty data buffer is UNKNOWN_FRAME)
+// dataMillis() does not take the change for a new frame (the type of the empty data buffer is UNKNOWN_FRAME)
 void HLK_LD2410::init()
 {
     inConfigMode = false;
-    ringHead = ringTail = 0;
+    newDataFlag = false;
+    clearRing();
     memset(lastData, 0, sizeof(lastData));
     memset(lastAck, 0, sizeof(lastAck));
 }
@@ -31,7 +32,7 @@ void HLK_LD2410::init()
 bool HLK_LD2410::begin(Stream& rStream)
 {
     radarUART = &rStream;
-    ringHead = ringTail = 0; // bytes of another stream are not continued
+    clearRing(); // bytes of another stream are not continued
     return true;
 }
 
@@ -52,8 +53,6 @@ int HLK_LD2410::fillRing()
     if (got == first && n > first)
         got += radarUART->readBytes(ring, n - first);
     ringHead += static_cast<uint16_t>(got);
-    if (got)
-        lastFillTS = millis();
     return static_cast<int>(got);
 }
 
@@ -121,7 +120,10 @@ HLK_LD2410::FrameReady HLK_LD2410::nextFrame()
         memcpy(to + part, ring, len - part); // the rest after the end of the circular buffer (if any)
         ringTail += len;
         if (data)
+        {
             dataFrameTS = millis();
+            newDataFlag = true;
+        }
         else
             ackFrameTS = millis();
         return data ? DATA_FRAME_READY : ACK_FRAME_READY;
@@ -147,7 +149,7 @@ int HLK_LD2410::read()
     return rc;
 }
 
-void HLK_LD2410::write(const uint8_t* data, int size) //send raw data
+void HLK_LD2410::sendRaw(const uint8_t* data, int size)
 {
     DEBUG_DUMP_FRAME(data, size, ">>[","]");
     if (interCommandDelay > 0)
@@ -161,23 +163,11 @@ void HLK_LD2410::write(const uint8_t* data, int size) //send raw data
     lastCommandIssuedAt = millis(); // the delay is measured from the end of sending the previous command
 }
 
-// type of the last data frame (LAST_FRAME) or of the frame being received (CURRENT_FRAME)
-HLK_LD2410::FrameType HLK_LD2410::frameType(bool frame) const
+// type of the last data frame (the empty buffer, before the first frame, has no header)
+HLK_LD2410::FrameType HLK_LD2410::frameType() const
 {
-    if (frame)
-    {
-        const FrameStart* f = reinterpret_cast<const FrameStart*>(lastData);
-        return f->header.frameWord == DAT_FRAME_HEADER ? static_cast<FrameType>(f->modeType) : UNKNOWN_FRAME;
-    }
-    if (ringCount() > 6) // after read() the tail is at the start of a possible frame
-    {
-        if (ringAt(0) == DAT_HEAD[0] && ringAt(1) == DAT_HEAD[1] && ringAt(2) == DAT_HEAD[2] && ringAt(3) == DAT_HEAD[3])
-            return static_cast<FrameType>(ringAt(6));
-        if (ringAt(0) == ACK_HEAD[0] && ringAt(1) == ACK_HEAD[1] && ringAt(2) == ACK_HEAD[2] && ringAt(3) == ACK_HEAD[3])
-            return ACK_FRAME;
-        return UNKNOWN_FRAME;
-    }
-    return UNIDENTIFIED_FRAME; // not yet identified
+    const FrameStart* f = reinterpret_cast<const FrameStart*>(lastData);
+    return f->header.frameWord == DAT_FRAME_HEADER ? static_cast<FrameType>(f->modeType) : UNKNOWN_FRAME;
 }
 
 // processes bytes (first those already in the circular buffer, then the UART) until one valid frame has been
@@ -194,15 +184,11 @@ HLK_LD2410::FrameReady HLK_LD2410::pollFrame()
     }
 }
 
-bool HLK_LD2410::readAckFrame(RadarCommand cmd)
-{
-    return waitForAck(cmd | 0x0100);
-}
-
-// waits for the ACK frame with the given command reply word (0 = any ACK frame) - one deadline (frameTimeOut)
+// waits for the ACK frame of the command (its reply word is the command word | 0x0100) - one deadline (frameTimeOut)
 // for the whole wait; data frames update the target data, ACK frames of other commands are skipped
-bool HLK_LD2410::waitForAck(uint16_t reply)
+bool HLK_LD2410::waitForAck(RadarCommand cmd)
 {
+    const uint16_t reply = cmd | 0x0100;
     const unsigned long start = millis();
     while (millis() - start < frameTimeOut)
     {
@@ -214,7 +200,7 @@ bool HLK_LD2410::waitForAck(uint16_t reply)
         }
         if (f != ACK_FRAME_READY)
             continue; // a data frame (sent before the radar entered config mode)
-        if (reply == 0 || ackCommand(lastAck) == reply)
+        if (ackCommand(lastAck) == reply)
         {
             DEBUG_DUMP_FRAME(lastAck, frameLength(lastAck), "==[", "]");
             return true;
@@ -237,9 +223,9 @@ bool HLK_LD2410::enableConfigMode(uint8_t attempts)
         // drop the reporting frames already received (and a late ACK of a previous attempt)
         while (radarUART->available())
             radarUART->read();
-        ringHead = ringTail = 0; // drop the partially received frame (if any), its remaining bytes were discarded
-        write(reinterpret_cast<const uint8_t*>(&cmdEnableConfMode), sizeof(REQframeCommandWithValue));
-        if (commandAccknowledged(ENABLE_CONFIG_MODE, readAckFrame(ENABLE_CONFIG_MODE), true))
+        clearRing(); // drop the partially received frame (if any), its remaining bytes were discarded
+        sendRaw(reinterpret_cast<const uint8_t*>(&cmdEnableConfMode), sizeof(REQframeCommandWithValue));
+        if (commandAccknowledged(ENABLE_CONFIG_MODE, waitForAck(ENABLE_CONFIG_MODE), true))
         {
             const ACKframeEnableConfig* ack = reinterpret_cast<const ACKframeEnableConfig*>(lastAck);
             if (ack->ifDataLength >= 0x0006) // carries the protocol version
@@ -251,62 +237,144 @@ bool HLK_LD2410::enableConfigMode(uint8_t attempts)
     return inConfigMode = false;
 }
 
-bool HLK_LD2410::disableConfigMode() 
+bool HLK_LD2410::disableConfigMode()
 {
     const static REQframeCommand cmdEndConfMode = { CMD_FRAME_HEADER, 0x0002, DISABLE_CONFIG_MODE, CMD_FRAME_TRAILER };
-    write(reinterpret_cast<const uint8_t *>(&cmdEndConfMode), sizeof(REQframeCommand));
-    inConfigMode = !commandAccknowledged(DISABLE_CONFIG_MODE, readAckFrame(DISABLE_CONFIG_MODE), true);
+    sendRaw(reinterpret_cast<const uint8_t*>(&cmdEndConfMode), sizeof(REQframeCommand));
+    inConfigMode = !commandAccknowledged(DISABLE_CONFIG_MODE, waitForAck(DISABLE_CONFIG_MODE), true);
     return !inConfigMode;
+}
+
+// checks the ACK in the ACK buffer (it is an ACK frame, the parser accepts nothing else there): the reply word of
+// this command and the status success; leaves the configuration mode if remainInConfig is false
+bool HLK_LD2410::commandAccknowledged(RadarCommand cmd, bool AckFrameReceived, bool remainInConfig)
+{
+    DEBUG_DUMP_FRAME(lastAck, frameLength(lastAck), "<<[", "]");
+    const ACKframeCommand* ack = reinterpret_cast<const ACKframeCommand*>(lastAck);
+    const bool validAck = AckFrameReceived && ack->commandReply == (cmd | 0x0100) && ack->ackStatus == 0;
+    leaveConfigMode(remainInConfig);
+    return validAck;
+}
+
+// ends the configuration mode, unless the radar was in it before the command (then the sketch ends it)
+void HLK_LD2410::leaveConfigMode(bool wasInConfigMode)
+{
+    if (wasInConfigMode)
+        return;
+    delay(1); // sendRaw() keeps the inter-command delay
+    disableConfigMode();
+}
+
+// the common path of all configuration commands: enters the configuration mode if needed, sends the frame and waits
+// for the ACK of this command; the ACK must have the status success and at least minLength bytes of intra-frame data
+// (so that the answer is in it); the answer (outSize bytes from outOffset of the ACK frame) is copied to out only on
+// success, and before the configuration mode is left (that brings another ACK); leaves the configuration mode if the
+// radar was not in it before
+bool HLK_LD2410::transact(const void* frame, size_t size, RadarCommand cmd, uint16_t minLength, void* out, size_t outSize, size_t outOffset)
+{
+    const bool wasInConfigMode = inConfigMode;
+    if (!inConfigMode && !enableConfigMode())
+        return false; // the radar did not answer - do not send the command
+    sendRaw(static_cast<const uint8_t*>(frame), static_cast<int>(size));
+    const bool received = waitForAck(cmd);
+    const bool ok = commandAccknowledged(cmd, received && ackDataLength() >= minLength, true);
+    if (ok && out)
+        memcpy(out, lastAck + outOffset, outSize);
+    if (cmd == RESTART && ok)
+    {
+        init(); // the radar restarts in reporting mode right after the ACK - no end of the configuration mode
+        return true;
+    }
+    leaveConfigMode(wasInConfigMode);
+    return ok;
+}
+
+// a command without a value: FD FC FB FA 02 00 <command word> 04 03 02 01
+bool HLK_LD2410::query(RadarCommand cmd, uint16_t minLength, void* out, size_t outSize, size_t outOffset)
+{
+    const REQframeCommand frame = { CMD_FRAME_HEADER, 0x0002, cmd, CMD_FRAME_TRAILER };
+    return transact(&frame, sizeof(frame), cmd, minLength, out, outSize, outOffset);
+}
+
+bool HLK_LD2410::sendCommand(RadarCommand cmd)
+{
+    return query(cmd);
+}
+
+bool HLK_LD2410::sendCommand(RadarCommand cmd, uint16_t value)
+{
+    const REQframeCommandWithValue frame = { CMD_FRAME_HEADER, 0x0004, cmd, value, CMD_FRAME_TRAILER };
+    return transact(&frame, sizeof(frame), cmd);
+}
+
+// the intra-frame data length of an ACK frame struct (header, length and trailer are 10 bytes)
+#define ACK_DATA_LENGTH(AckFrame) static_cast<uint16_t>(sizeof(AckFrame) - 10)
+
+bool HLK_LD2410::reqFirmwareVersion(FirmwareVersion& version)
+{
+    return query(READ_FIRMWARE_VERSION, ACK_DATA_LENGTH(ACKframeFirmwareVersion),
+        &version, sizeof(version), offsetof(ACKframeFirmwareVersion, version));
 }
 
 HLK_LD2410::FirmwareVersion HLK_LD2410::reqFirmwareVersion()
 {
-    bool wasInConfigMode = inConfigMode;
-    FirmwareVersion ver; // = { 0, 0, 0, 0 };
-    if (!inConfigMode && !enableConfigMode())
-        return ((struct FirmwareVersion) { 0, 0, 0, 0 }); // the radar did not answer - do not send the command
-    const static REQframeCommand cmd = { CMD_FRAME_HEADER, 0x0002, READ_FIRMWARE_VERSION, CMD_FRAME_TRAILER };
-    write(reinterpret_cast<const uint8_t*>(&cmd), sizeof(REQframeCommand));
-    bool ackValid = readAckFrame(READ_FIRMWARE_VERSION);
-    const ACKframeFirmwareVersion* ack = reinterpret_cast<const ACKframeFirmwareVersion*>(lastAck);
-    ver = ack->version;
-    return commandAccknowledged(READ_FIRMWARE_VERSION, ackValid, wasInConfigMode) ? ver : ((struct FirmwareVersion) { 0, 0, 0, 0 });
+    FirmwareVersion version = { 0, 0, 0, 0 };
+    reqFirmwareVersion(version);
+    return version;
+}
+
+bool HLK_LD2410::reqParameters(RadarParameters& parameters)
+{
+    return query(READ_PARAMETER, ACK_DATA_LENGTH(ACKframeParameter),
+        &parameters, sizeof(parameters), offsetof(ACKframeParameter, param));
 }
 
 HLK_LD2410::RadarParameters HLK_LD2410::reqParameters()
 {
-    bool wasInConfigMode = inConfigMode;
-    RadarParameters par;
-    if (!inConfigMode && !enableConfigMode())
-        return ((struct RadarParameters) { 0, 0, 0 }); // the radar did not answer - do not send the command
-    const static REQframeCommand cmd = { CMD_FRAME_HEADER, 0x0002, READ_PARAMETER, CMD_FRAME_TRAILER };
-    write(reinterpret_cast<const uint8_t*>(&cmd), sizeof(REQframeCommand));
-    bool ackValid=readAckFrame(READ_PARAMETER);
-    const ACKframeParameter* ack = reinterpret_cast<const ACKframeParameter*>(lastAck);
-    par = ack->param;
-    return commandAccknowledged(READ_PARAMETER, ackValid, wasInConfigMode) ? par : ((struct RadarParameters) { 0, 0, 0 });
+    RadarParameters parameters = {};
+    reqParameters(parameters);
+    return parameters;
+}
+
+bool HLK_LD2410::reqMacAddress(MACaddress& mac)
+{
+    const REQframeCommandWithValue frame = { CMD_FRAME_HEADER, 0x0004, READ_MAC_ADDRESS, 0x0001, CMD_FRAME_TRAILER };
+    return transact(&frame, sizeof(frame), READ_MAC_ADDRESS, ACK_DATA_LENGTH(ACKframeMacAddress),
+        &mac, sizeof(mac), offsetof(ACKframeMacAddress, macAddress));
 }
 
 HLK_LD2410::MACaddress HLK_LD2410::reqMacAddress()
 {
-    bool wasInConfigMode = inConfigMode;
-    MACaddress mac = { 0, 0, 0, 0, 0, 0 };
-    if (!inConfigMode && !enableConfigMode())
-        return mac; // the radar did not answer - do not send the command
-    const static REQframeCommandWithValue cmdReadMacAaddress = { CMD_FRAME_HEADER, 0x0004, READ_MAC_ADDRESS, 0x0001, CMD_FRAME_TRAILER };
-    write(reinterpret_cast<const uint8_t*>(&cmdReadMacAaddress), sizeof(REQframeCommandWithValue));
-    bool ackValid = readAckFrame(READ_MAC_ADDRESS);
-    const ACKframeMacAddress* ack = reinterpret_cast<const ACKframeMacAddress*>(lastAck);
-    mac = ack->macAddress;
-    return commandAccknowledged(READ_MAC_ADDRESS, ackValid, wasInConfigMode) ? mac : ((struct MACaddress) { 0, 0, 0, 0, 0, 0 });
+    MACaddress mac = { { 0, 0, 0, 0, 0, 0 } };
+    reqMacAddress(mac);
+    return mac;
+}
+
+HLK_LD2410::DistanceResolution HLK_LD2410::reqDistanceResolution()
+{
+    DistanceResolution resolution = DR_ERROR;
+    query(READ_DISTANCE_RESOLUTION, ACK_DATA_LENGTH(ACKframeDistanceResolution),
+        &resolution, sizeof(resolution), offsetof(ACKframeDistanceResolution, distanceResolution));
+    return resolution;
+}
+
+bool HLK_LD2410::reqAuxControl(AuxControl& aux)
+{
+    return query(READ_AUX_CONTROL, ACK_DATA_LENGTH(ACKframeAuxControl), &aux, sizeof(aux), offsetof(ACKframeAuxControl, value));
+}
+
+// UNTESTED on a real module - the command is not in the Hi-Link datasheets
+HLK_LD2410::AutoThresholdStatus HLK_LD2410::reqAutoThresholdStatus()
+{
+    uint16_t state = 0;
+    if (!query(QUERY_AUTO_THRESHOLD, ACK_DATA_LENGTH(ACKframeAutoThreshold), &state, sizeof(state), offsetof(ACKframeAutoThreshold, state)))
+        return AUTO_THRESHOLD_ERROR;
+    return static_cast<AutoThresholdStatus>(state);
 }
 
 bool HLK_LD2410::setParameters(RadarCommand cmd, uint32_t distanceGatePar0, uint32_t distanceGatePar1, uint32_t distanceGatePar2)
 {
-    bool wasInConfigMode = inConfigMode;
-    if (!inConfigMode && !enableConfigMode())
-        return false; // the radar did not answer - do not send the command
-    REQframeSetParameters cmdFrame = {
+    const REQframeSetParameters frame = {
         CMD_FRAME_HEADER,
         0x0014, // (20)
         cmd,
@@ -318,49 +386,13 @@ bool HLK_LD2410::setParameters(RadarCommand cmd, uint32_t distanceGatePar0, uint
         distanceGatePar2,
         CMD_FRAME_TRAILER
     };
-
-    write(reinterpret_cast<const uint8_t*>(&cmdFrame), sizeof(REQframeSetParameters));
-    return commandAccknowledged(cmd, readAckFrame(cmd),wasInConfigMode);
-}
-
-HLK_LD2410::DistanceResolution HLK_LD2410::reqDistanceResolution()
-{
-    bool wasInConfigMode = inConfigMode;
-    if (!inConfigMode && !enableConfigMode())
-        return DR_ERROR; // the radar did not answer - do not send the command
-    const static REQframeCommand cmd = { CMD_FRAME_HEADER, 0x0002, READ_DISTANCE_RESOLUTION, CMD_FRAME_TRAILER };
-    write(reinterpret_cast<const uint8_t*>(&cmd), sizeof(REQframeCommand));
-    bool ackValid = readAckFrame(READ_DISTANCE_RESOLUTION);
-    const ACKframeDistanceResolution* ack = reinterpret_cast<const ACKframeDistanceResolution*>(lastAck);
-    DistanceResolution deRet = ack->distanceResolution;
-    return commandAccknowledged(READ_DISTANCE_RESOLUTION, ackValid , wasInConfigMode) ? deRet : DR_ERROR;
+    return transact(&frame, sizeof(frame), cmd);
 }
 
 bool HLK_LD2410::setAuxControl(LightControl mode, uint8_t threshold, OutDefault outDefault)
 {
-    bool wasInConfigMode = inConfigMode;
-    if (!inConfigMode && !enableConfigMode())
-        return false; // the radar did not answer - do not send the command
-    const REQframeAuxControl cmd = { CMD_FRAME_HEADER, 0x0006, SET_AUX_CONTROL, { mode, threshold, outDefault, 0x00 }, CMD_FRAME_TRAILER };
-    write(reinterpret_cast<const uint8_t*>(&cmd), sizeof(REQframeAuxControl));
-    return commandAccknowledged(SET_AUX_CONTROL, readAckFrame(SET_AUX_CONTROL), wasInConfigMode);
-}
-
-bool HLK_LD2410::reqAuxControl(AuxControl& aux)
-{
-    bool wasInConfigMode = inConfigMode;
-    if (!inConfigMode && !enableConfigMode())
-        return false; // the radar did not answer - do not send the command
-    const static REQframeCommand cmd = { CMD_FRAME_HEADER, 0x0002, READ_AUX_CONTROL, CMD_FRAME_TRAILER };
-    write(reinterpret_cast<const uint8_t*>(&cmd), sizeof(REQframeCommand));
-    const bool ackValid = readAckFrame(READ_AUX_CONTROL);
-    const ACKframeAuxControl* ack = reinterpret_cast<const ACKframeAuxControl*>(lastAck);
-    const bool lengthOk = ackValid && ack->ifDataLength == 0x0008; // only an ACK carrying the 4-byte configuration
-    AuxControl received = ack->value; // copy now - commandAccknowledged() may end config mode and receive another ACK
-    if (!commandAccknowledged(READ_AUX_CONTROL, ackValid, wasInConfigMode) || !lengthOk)
-        return false;
-    aux = received;
-    return true;
+    const REQframeAuxControl frame = { CMD_FRAME_HEADER, 0x0006, SET_AUX_CONTROL, { mode, threshold, outDefault, 0x00 }, CMD_FRAME_TRAILER };
+    return transact(&frame, sizeof(frame), SET_AUX_CONTROL);
 }
 
 bool HLK_LD2410::setBluetoothPassword(const char* password)
@@ -370,78 +402,28 @@ bool HLK_LD2410::setBluetoothPassword(const char* password)
     for (int i = 0; i < 6; i++)
         if (password[i] < 0x21 || password[i] > 0x7E) // printable ASCII, no space
             return false;
-    bool wasInConfigMode = inConfigMode;
-    if (!inConfigMode && !enableConfigMode())
-        return false; // the radar did not answer - do not send the command
-    REQframeBtPassword cmd = { CMD_FRAME_HEADER, 0x0008, SET_BT_PASSWORD, { 0 }, CMD_FRAME_TRAILER };
-    memcpy(cmd.password, password, 6);
-    write(reinterpret_cast<const uint8_t*>(&cmd), sizeof(REQframeBtPassword));
-    return commandAccknowledged(SET_BT_PASSWORD, readAckFrame(SET_BT_PASSWORD), wasInConfigMode);
+    REQframeBtPassword frame = { CMD_FRAME_HEADER, 0x0008, SET_BT_PASSWORD, { 0 }, CMD_FRAME_TRAILER };
+    memcpy(frame.password, password, 6);
+    return transact(&frame, sizeof(frame), SET_BT_PASSWORD);
 }
 
-// UNTESTED on a real module - the command is not in the Hi-Link datasheets
-HLK_LD2410::AutoThresholdStatus HLK_LD2410::reqAutoThresholdStatus()
+// the speeds of the baud rate codes 1 (BAUD_9600) to 8 (BAUD_460800)
+static const unsigned long BAUD_SPEEDS[] = { 9600, 19200, 38400, 57600, 115200, 230400, 256000, 460800 };
+
+unsigned long HLK_LD2410::baudValue(BaudRate rate)
 {
-    bool wasInConfigMode = inConfigMode;
-    if (!inConfigMode && !enableConfigMode())
-        return AUTO_THRESHOLD_ERROR; // the radar did not answer - do not send the command
-    const static REQframeCommand cmd = { CMD_FRAME_HEADER, 0x0002, QUERY_AUTO_THRESHOLD, CMD_FRAME_TRAILER };
-    write(reinterpret_cast<const uint8_t*>(&cmd), sizeof(REQframeCommand));
-    const bool ackValid = readAckFrame(QUERY_AUTO_THRESHOLD);
-    const ACKframeAutoThreshold* ack = reinterpret_cast<const ACKframeAutoThreshold*>(lastAck);
-    const bool lengthOk = ackValid && ack->ifDataLength == 0x0006; // only an ACK carrying the 2-byte state
-    const uint16_t state = ack->state; // copy now - commandAccknowledged() may end config mode and receive another ACK
-    if (!commandAccknowledged(QUERY_AUTO_THRESHOLD, ackValid, wasInConfigMode) || !lengthOk)
-        return AUTO_THRESHOLD_ERROR;
-    return static_cast<AutoThresholdStatus>(state);
+    return rate >= BAUD_9600 && rate <= BAUD_460800 ? BAUD_SPEEDS[rate - BAUD_9600] : 0;
 }
 
-bool HLK_LD2410::sendCommand(RadarCommand cmd)
+HLK_LD2410::BaudRate HLK_LD2410::baudCode(unsigned long speed)
 {
-    bool wasInConfigMode = inConfigMode;
-    if (!inConfigMode && !enableConfigMode())
-        return false; // the radar did not answer - do not send the command
-    REQframeCommand cmdFrame = { CMD_FRAME_HEADER, 0x0002, cmd, CMD_FRAME_TRAILER };
-    write(reinterpret_cast<const uint8_t*>(&cmdFrame), sizeof(REQframeCommand));
-    bool ackValid = readAckFrame(cmd);
-    // do not try to return from config mode after restart 
-    // the radar will restart in reporting mode immediately after sending ACK 
-    if (cmd == RESTART && ackValid)
-    {
-        init();
-        return true;
-    }
-        //wasInConfigMode = inConfigMode = false; // ?? restoring all other class variables to initial values 
-    return commandAccknowledged(cmd, ackValid, wasInConfigMode);
+    for (unsigned i = 0; i < sizeof(BAUD_SPEEDS) / sizeof(BAUD_SPEEDS[0]); i++)
+        if (BAUD_SPEEDS[i] == speed)
+            return static_cast<BaudRate>(BAUD_9600 + i);
+    return BAUD_UNKNOWN;
 }
 
-bool HLK_LD2410::sendCommand(RadarCommand cmd, uint16_t value)
-{
-    bool wasInConfigMode = inConfigMode;
-    if (!inConfigMode && !enableConfigMode())
-        return false; // the radar did not answer - do not send the command
-    REQframeCommandWithValue cmdFrame = { CMD_FRAME_HEADER, 0x0004, cmd, value, CMD_FRAME_TRAILER };
-    write(reinterpret_cast<const uint8_t*>(&cmdFrame), sizeof(REQframeCommandWithValue));
-    return commandAccknowledged(cmd, readAckFrame(cmd), wasInConfigMode);
-}
-
-bool HLK_LD2410::commandAccknowledged(RadarCommand cmd, bool AckFrameReceived, bool remainInConfig)
-{
-    const ACKframeCommand* ack = reinterpret_cast<const ACKframeCommand*>(lastAck);
-    DEBUG_DUMP_FRAME(lastAck, ack->ifDataLength + 10, "<<[", "]");
-    bool validAck = (AckFrameReceived
-        && ack->header.frameWord == ACK_FRAME_HEADER)
-        && (ack->commandReply == (cmd | 0x0100))
-        && (ack->ackStatus == 0);
-    if (!remainInConfig)
-    {
-        delay(1+interCommandDelay);
-        disableConfigMode();
-    }
-    return validAck;
-}
-
-void HLK_LD2410::_dumpFrame(const uint8_t* buff, int len, const char* pre, const char* post, Print& dumpStream)
+void HLK_LD2410::dumpBytes(const uint8_t* buff, int len, const char* pre, const char* post, Print& dumpStream)
 {
     dumpStream.print(pre);
     static const char hexDigits[] = "0123456789abcdef";
@@ -451,4 +433,15 @@ void HLK_LD2410::_dumpFrame(const uint8_t* buff, int len, const char* pre, const
         dumpStream.print(hexDigits[buff[i] & 0x0f]);
     }
     dumpStream.println(post);
+}
+
+void HLK_LD2410::dumpFrame(Print& out) const
+{
+    dumpBytes(lastData, hasTargetData() ? frameLength(lastData) : 0, "[", "]", out); // a valid data frame fits in lastData
+}
+
+void HLK_LD2410::dumpAckFrame(Print& out) const
+{
+    const bool any = memcmp(lastAck, ACK_HEAD, sizeof(ACK_HEAD)) == 0; // the empty buffer has no header
+    dumpBytes(lastAck, any ? frameLength(lastAck) : 0, "[", "]", out);
 }

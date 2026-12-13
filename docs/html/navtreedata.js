@@ -55,10 +55,11 @@ var NAVTREE =
       [ "Engineering data", "index.html#autotoc_md25", null ],
       [ "Configuration", "index.html#autotoc_md26", null ],
       [ "Module", "index.html#autotoc_md27", null ],
-      [ "Library settings", "index.html#autotoc_md28", null ]
+      [ "Library settings", "index.html#autotoc_md28", null ],
+      [ "Debugging and low level", "index.html#autotoc_md29", null ]
     ] ],
-    [ "History of changes", "index.html#autotoc_md29", null ],
-    [ "License", "index.html#autotoc_md30", null ],
+    [ "History of changes", "index.html#autotoc_md30", null ],
+    [ "License", "index.html#autotoc_md31", null ],
     [ "Classes", "annotated.html", [
       [ "Class List", "annotated.html", "annotated_dup" ],
       [ "Class Index", "classes.html", null ],
@@ -83,7 +84,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "_h_l_k___l_d2410_8cpp.html",
-"struct_h_l_k___l_d2410_1_1_a_c_kframe_command.html#aff8f4fc66a8a6eb67f91ea6ae0412b96"
+"struct_h_l_k___l_d2410_1_1_a_c_kframe_distance_resolution.html#a8b0dc0dec22a9cbb9e81b1eec5418808"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

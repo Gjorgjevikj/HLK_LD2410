@@ -62,16 +62,6 @@
 
 typedef HLK_LD2410 R; // shorter names for the enums of the library
 
-struct Baud
-{
-    unsigned long speed;
-    R::BaudRate code;
-};
-const Baud bauds[] = {
-    { 9600, R::BAUD_9600 }, { 19200, R::BAUD_19200 }, { 38400, R::BAUD_38400 }, { 57600, R::BAUD_57600 },
-    { 115200, R::BAUD_115200 }, { 230400, R::BAUD_230400 }, { 256000, R::BAUD_256000 }, { 460800, R::BAUD_460800 }
-};
-const int N_BAUDS = sizeof(bauds) / sizeof(bauds[0]);
 const unsigned long DEFAULT_BAUD = 256000;
 
 // what is known about the connected module
@@ -92,7 +82,6 @@ unsigned long radarBaud = 0;           // 0: the radar has not been found
 unsigned long nextBaud = DEFAULT_BAUD; // the baud rate of the radar after its next restart
 bool restartNeeded = false;            // a changed setting is not in effect yet
 bool wantEngineering = true;           // the radar forgets the engineering mode when it restarts
-unsigned long lastFrame = 0;           // frameStartMillis() of the last frame sent to the pages
 unsigned long modeCheckedAt = 0;       // when the radar was last in the wanted mode
 
 bool joinedNetwork = false;            // false: the own access point is used
@@ -207,7 +196,7 @@ void sendLiveData()
 {
     Text t;
     t.add("{\"t\":\"data\",\"ms\":%lu,\"moving\":%d,\"still\":%d,\"md\":%u,\"me\":%u,\"sd\":%u,\"se\":%u,\"dd\":%u",
-        radar.frameStartMillis(), radar.movingTarget(), radar.stationaryTarget(),
+        radar.dataMillis(), radar.movingTarget(), radar.stationaryTarget(),
         radar.movingTargetDistance(), radar.movingTargetEnergy(),
         radar.stationaryTargetDistance(), radar.stationaryTargetEnergy(), radar.detectionDistance());
     if (radar.hasEngineeringData())
@@ -288,17 +277,12 @@ bool supports(bool (*query)())
 
 bool readFirmware()
 {
-    info.firmware = radar.reqFirmwareVersion();
-    return info.firmware.type || info.firmware.major || info.firmware.minor || info.firmware.bugfix;
+    return radar.reqFirmwareVersion(info.firmware);
 }
 
 bool readParameters()
 {
-    const R::RadarParameters p = radar.reqParameters();
-    if (p.maxDistanceGateN == 0)
-        return false; // reading failed, keep the old ones
-    info.parameters = p;
-    return true;
+    return radar.reqParameters(info.parameters); // keeps the old ones if the reading failed
 }
 
 bool readResolution()
@@ -360,9 +344,12 @@ bool findRadar(unsigned long expected)
 {
     sendBusy("Looking for the radar...");
     radarBaud = tryBaud(expected) ? expected : 0;
-    for (int i = N_BAUDS - 1; i >= 0 && !radarBaud; i--)
-        if (bauds[i].speed != expected && tryBaud(bauds[i].speed))
-            radarBaud = bauds[i].speed;
+    for (int code = R::BAUD_460800; code >= R::BAUD_9600 && !radarBaud; code--)
+    {
+        const unsigned long speed = R::baudValue(static_cast<R::BaudRate>(code));
+        if (speed != expected && tryBaud(speed))
+            radarBaud = speed;
+    }
     if (radarBaud)
     {
         nextBaud = radarBaud;
@@ -381,12 +368,12 @@ bool findRadar(unsigned long expected)
 
 bool waitForData(unsigned long timeout)
 {
-    const unsigned long previous = radar.frameStartMillis();
+    radar.newData(); // forget the frames received until now
     const unsigned long start = millis();
     while (millis() - start < timeout)
     {
         radar.read();
-        if (radar.hasTargetData() && radar.frameStartMillis() != previous)
+        if (radar.newData())
             return true;
         sendRaw();
         delay(1);
@@ -587,16 +574,13 @@ void execute(const Command& command)
     }
     else if (is("baud", 1))
     {
-        const Baud* baud = nullptr;
-        for (const Baud& b : bauds)
-            if (b.speed == static_cast<unsigned long>(v[0]))
-                baud = &b;
-        if (!baud)
+        const R::BaudRate code = R::baudCode(static_cast<unsigned long>(v[0]));
+        if (code == R::BAUD_UNKNOWN)
             return invalid();
-        bool ok = radar.setBaudRate(baud->code);
+        bool ok = radar.setBaudRate(code);
         if (ok)
         {
-            nextBaud = baud->speed;
+            nextBaud = R::baudValue(code);
             ok = restartRadar();
         }
         result(ok, "The radar uses the new baud rate");
@@ -746,9 +730,8 @@ void setup()
 void loop()
 {
     radar.read(); // collects the bytes arrived on the UART
-    if (radar.hasTargetData() && radar.frameStartMillis() != lastFrame) // a new data frame
+    if (radar.newData()) // a new data frame
     {
-        lastFrame = radar.frameStartMillis();
         sendLiveData();
         if (radar.hasEngineeringData() == wantEngineering)
             modeCheckedAt = millis();

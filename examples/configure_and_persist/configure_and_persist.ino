@@ -52,8 +52,8 @@ void setup()
     delay(1000);
 
     // 1. read
-    HLK_LD2410::RadarParameters orig = radar.reqParameters();
-    if (orig.maxDistanceGateN == 0)
+    HLK_LD2410::RadarParameters orig;
+    if (!radar.reqParameters(orig))
     {
         Serial.println("Reading the parameters failed - check the wiring and the baud rate.");
         return;

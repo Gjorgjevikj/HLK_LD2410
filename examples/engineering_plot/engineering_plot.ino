@@ -23,7 +23,6 @@
 #define PLOT_LIGHT_OUT 1
 
 HLK_LD2410 radar;
-unsigned long lastFrameTS = 0;
 
 void setup()
 {
@@ -38,9 +37,8 @@ void setup()
 void loop()
 {
     radar.read();
-    if (radar.frameStartMillis() == lastFrameTS)
+    if (!radar.newData())
         return;
-    lastFrameTS = radar.frameStartMillis();
     if (radar.frameType() != HLK_LD2410::ENGINEERING_DATA) // basic frames do not carry per-gate energies
         return;
 

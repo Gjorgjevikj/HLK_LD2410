@@ -10,7 +10,6 @@
 #define RADAR_TX_PIN 27 // ESP32 pin connected to the radar RX
 
 HLK_LD2410 radar;
-unsigned long lastFrameTS = 0;
 uint8_t lastState = 0xff;
 
 void setup()
@@ -23,10 +22,8 @@ void setup()
 void loop()
 {
     radar.read(); // call often: collects the bytes arrived on the UART
-    HLK_LD2410::FrameType ft = radar.frameType();
-    if (radar.frameStartMillis() != lastFrameTS && (ft == HLK_LD2410::BASIC_DATA || ft == HLK_LD2410::ENGINEERING_DATA))
+    if (radar.newData()) // a new data frame has been received
     {
-        lastFrameTS = radar.frameStartMillis(); // a new data frame has been received
         if (radar.target() != lastState) // print only when the state changes
         {
             lastState = radar.target();

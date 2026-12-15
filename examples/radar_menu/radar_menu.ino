@@ -30,8 +30,10 @@
 #define RADAR_RX_PIN 26 // ESP32 pin connected to the radar TX
 #define RADAR_TX_PIN 27 // ESP32 pin connected to the radar RX
 
-// safe for all the modules (also the RD-01), can be changed in the menu
-#define INTER_COMMAND_DELAY_MS 50
+// no pause between the commands is needed (measured with ack_timing); the ACK timeout is longer than needed
+// (50 ms LD2410, 100 ms RD-01), because restart, factory reset, baud rate and Bluetooth were not measured
+// both can be changed in the menu
+#define INTER_COMMAND_DELAY_MS 0
 #define ACK_TIMEOUT_MS 250
 
 #define LIVE_PRINT_MS 500    // how often the live data are printed
@@ -41,16 +43,6 @@
 
 typedef HLK_LD2410 R; // shorter names for the enums of the library
 
-struct Baud
-{
-    unsigned long speed;
-    R::BaudRate code;
-};
-const Baud bauds[] = {
-    { 9600, R::BAUD_9600 }, { 19200, R::BAUD_19200 }, { 38400, R::BAUD_38400 }, { 57600, R::BAUD_57600 },
-    { 115200, R::BAUD_115200 }, { 230400, R::BAUD_230400 }, { 256000, R::BAUD_256000 }, { 460800, R::BAUD_460800 }
-};
-const int N_BAUDS = sizeof(bauds) / sizeof(bauds[0]);
 const unsigned long DEFAULT_BAUD = 256000;
 
 // what the connected module supports (see inspectRadar())
@@ -225,8 +217,8 @@ const char* resolutionName(R::DistanceResolution r)
 bool readFirmware()
 {
     call("reqFirmwareVersion()");
-    const R::FirmwareVersion v = radar.reqFirmwareVersion();
-    if (!result(v.type || v.major || v.minor || v.bugfix))
+    R::FirmwareVersion v;
+    if (!result(radar.reqFirmwareVersion(v)))
         return false;
     // the digits of the version are the hexadecimal digits of the fields, e.g. V1.02.22062416
     Serial.printf("   Firmware: V%x.%02x.%08lx (type 0x%04x)\n", v.major, v.minor, (unsigned long)v.bugfix, v.type);
@@ -248,8 +240,7 @@ bool readProtocol()
 bool readParameters(R::RadarParameters& p)
 {
     call("reqParameters()");
-    p = radar.reqParameters();
-    return result(p.maxDistanceGateN != 0);
+    return result(radar.reqParameters(p));
 }
 
 void printParameters(const R::RadarParameters& p)
@@ -323,11 +314,12 @@ bool showAux()
 bool waitForData(unsigned long timeout)
 {
     radar.read();
-    const unsigned long previous = radar.frameStartMillis();
+    radar.newData(); // forget the frames received until now
     const unsigned long start = millis();
     while (millis() - start < timeout)
     {
-        if (radar.read() && radar.hasTargetData() && radar.frameStartMillis() != previous)
+        radar.read();
+        if (radar.newData())
             return true;
         delay(1);
     }
@@ -350,13 +342,13 @@ void printTarget()
 bool liveData()
 {
     Serial.println(">> radar.read() in a loop and the getters of the target data. Press Enter to stop");
-    unsigned long lastFrame = radar.frameStartMillis(), lastPrint = millis() - LIVE_PRINT_MS, lastData = millis();
+    unsigned long lastPrint = millis() - LIVE_PRINT_MS, lastData = millis();
+    radar.newData(); // forget the frames received until now
     while (!keyPressed())
     {
         radar.read();
-        if (radar.hasTargetData() && radar.frameStartMillis() != lastFrame) // a new frame
+        if (radar.newData()) // a new frame
         {
-            lastFrame = radar.frameStartMillis();
             lastData = millis();
             if (millis() - lastPrint >= LIVE_PRINT_MS)
             {
@@ -394,9 +386,12 @@ bool findRadar(unsigned long expected)
 {
     Serial.println("Looking for the radar, calling radar.enableConfigMode() at each baud rate");
     radarBaud = tryBaud(expected) ? expected : 0;
-    for (int i = N_BAUDS - 1; i >= 0 && !radarBaud; i--)
-        if (bauds[i].speed != expected && tryBaud(bauds[i].speed))
-            radarBaud = bauds[i].speed;
+    for (int code = R::BAUD_460800; code >= R::BAUD_9600 && !radarBaud; code--)
+    {
+        const unsigned long speed = R::baudValue(static_cast<R::BaudRate>(code));
+        if (speed != expected && tryBaud(speed))
+            radarBaud = speed;
+    }
     if (!radarBaud)
         Serial.println("The radar does not answer. Check the wiring (TX and RX crossed), the pins and the power supply.");
     return radarBaud != 0;
@@ -620,19 +615,18 @@ bool setPassword()
 bool setBaud()
 {
     const char* const options[] = { "9600", "19200", "38400", "57600", "115200", "230400", "256000 (factory default)", "460800" };
-    int current = -1;
-    for (int i = 0; i < N_BAUDS; i++)
-        if (bauds[i].speed == radarBaud)
-            current = i;
-    const int i = askChoice("Baud rate of the radar", options, N_BAUDS, current);
+    const int n = sizeof(options) / sizeof(options[0]);
+    const int current = R::baudCode(radarBaud) - R::BAUD_9600; // -1 if not known
+    const int i = askChoice("Baud rate of the radar", options, n, current);
     if (i < 0 || i == current
         || !askYes("The radar will be restarted with the new baud rate. Your other sketches will have to use it too. Continue?"))
     {
         cancelled();
         return false;
     }
-    call("setBaudRate(BAUD_%lu)", bauds[i].speed);
-    return result(radar.setBaudRate(bauds[i].code)) && restartRadar(bauds[i].speed);
+    const R::BaudRate code = static_cast<R::BaudRate>(R::BAUD_9600 + i);
+    call("setBaudRate(BAUD_%lu)", R::baudValue(code));
+    return result(radar.setBaudRate(code)) && restartRadar(R::baudValue(code));
 }
 
 bool factoryReset()

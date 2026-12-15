@@ -1,9 +1,11 @@
 /*
     rd01_module - using the library with the Ai-Thinker RD-01 module (ESP32)
 
-    The RD-01 speaks the LD2410 protocol but needs a pause between consecutive
-    configuration commands. setInterCommandDelay() makes the library wait at least
-    that long after the previous command before sending the next one.
+    The RD-01 speaks the LD2410 protocol, but it answers the commands more slowly:
+    measured with the example ack_timing, an ACK can take up to about 45 ms while the
+    module is reporting (see ack_timing/RD-01.out.txt), so the ACK timeout is set to 100 ms.
+    No pause between the commands is needed (INTER_COMMAND_DELAY_MS 0); increase it if
+    your module misses commands.
 
     Set RD01_BAUD to the baud rate of your module.
     Commands that the RD-01 firmware does not implement (e.g. Bluetooth / MAC address)
@@ -17,11 +19,10 @@
 #define RADAR_TX_PIN 27 // ESP32 pin connected to the radar RX
 #define RD01_BAUD 256000
 
-#define INTER_COMMAND_DELAY_MS 50 // pause between configuration commands
-#define ACK_TIMEOUT_MS 100        // the RD-01 may answer slower than the LD2410
+#define INTER_COMMAND_DELAY_MS 0 // pause between configuration commands, not needed (measured with ack_timing)
+#define ACK_TIMEOUT_MS 100       // the RD-01 answers slower than the LD2410 (up to about 45 ms measured)
 
 HLK_LD2410 radar;
-unsigned long lastFrameTS = 0;
 unsigned long lastPrint = 0;
 
 void setup()
@@ -33,7 +34,7 @@ void setup()
     radar.setFrameTimeOut(ACK_TIMEOUT_MS);
     delay(1000);
 
-    // several commands in one config session: the delay is applied between each of them
+    // several commands in one config session: enter the configuration mode only once
     if (!radar.enableConfigMode())
         Serial.println("Entering config mode failed - check the wiring and RD01_BAUD.");
 
@@ -55,10 +56,8 @@ void setup()
 void loop()
 {
     radar.read();
-    HLK_LD2410::FrameType ft = radar.frameType();
-    if (radar.frameStartMillis() != lastFrameTS && (ft == HLK_LD2410::BASIC_DATA || ft == HLK_LD2410::ENGINEERING_DATA))
+    if (radar.newData())
     {
-        lastFrameTS = radar.frameStartMillis();
         if (millis() - lastPrint >= 500) // print twice per second
         {
             lastPrint = millis();

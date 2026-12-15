@@ -58,6 +58,7 @@ struct Ld2410Sim
     uint16_t autoSeconds = 0; // duration of the last 0x0B command
     int autoQueriesLeft = 0; // the calibration is done after this many 0x1B queries
     bool autoShortAck = false; // answer 0x1B without the state word
+    uint16_t shortAckOf = 0xffff; // answer this command with status success but without its data
     Bytes beforeNextAck; // queued before the next ACK (data frames, noise)
     bool mute = false;
     uint16_t failCommand = 0xffff; // answer this command with status 1
@@ -148,6 +149,8 @@ struct Ld2410Sim
             break;
         default: break;
         }
+        if (cmd == shortAckOf)
+            extra.clear();
         port.feed(beforeNextAck);
         beforeNextAck.clear();
         const bool unsupported = (!knowsAux && (cmd == 0x00AD || cmd == 0x00AE))
@@ -207,7 +210,7 @@ TEST(parses_basic_frame_from_datasheet)
     CHECK_EQ(r.radar->stationaryTargetDistance(), 0);
     CHECK_EQ(r.radar->stationaryTargetEnergy(), 0x3B);
     CHECK_EQ(r.radar->detectionDistance(), 0);
-    CHECK_EQ(r.radar->frameStartMillis(), 100);
+    CHECK_EQ(r.radar->dataMillis(), 100);
 }
 
 TEST(parses_engineering_frame_from_datasheet)
@@ -452,8 +455,10 @@ TEST(head_bytes_in_payload_do_not_cause_false_frames) // H-2: re-scanning must n
 TEST(ack_with_corrupt_footer_is_ignored) // H-3: a corrupted ACK must not be parsed
 {
     Rig r;
+    r.deliver(BASIC_DS);
     r.sim.corruptFooterOf = 0x0060; // the only answer is an ACK (status OK) with a corrupted footer
     CHECK(!r.radar->setDistanceAndDuration(6, 6, 10));
+    CHECK_EQ(r.radar->stationaryTargetEnergy(), 0x3B); // and it does not touch the data
 }
 
 TEST(engineering_accessors_return_0_for_basic_frame) // H-6 regression
@@ -499,27 +504,27 @@ TEST(gate_number_is_range_checked) // H-6
     CHECK_EQ(r.radar->restingEnergyAtDistance(8), 0x04);
 }
 
-TEST(target_getters_return_0_while_an_ack_is_the_last_frame) // H-6: data getters on an ACK frame
+TEST(target_data_is_kept_during_configuration) // separate data and ACK buffers (1.1.0)
 {
     Rig r;
     r.deliver(BASIC_DS);
+    const unsigned long dataAt = r.radar->dataMillis();
+    CHECK_EQ(r.radar->ackMillis(), 0); // no ACK yet
+    fake::advanceMicros(5000);
+    CHECK_EQ(r.radar->reqFirmwareVersion().major, 1); // the ACKs go to their own buffer
+    CHECK(r.radar->ackMillis() > dataAt);
+    CHECK_EQ(r.radar->frameType(), R::BASIC_DATA);  // the last data frame, not the ACK
+    CHECK_EQ(r.radar->dataMillis(), dataAt); // unchanged: no new data frame
     CHECK(r.radar->hasTargetData());
-    r.radar->reqFirmwareVersion(); // the last frame is now an ACK
-    CHECK_EQ(r.radar->frameType(), R::ACK_FRAME);
-    CHECK(!r.radar->hasTargetData());
     CHECK(!r.radar->hasEngineeringData());
-    CHECK_EQ(r.radar->target(), 0);
-    CHECK(!r.radar->movingTarget());
-    CHECK(!r.radar->stationaryTarget());
-    CHECK_EQ(r.radar->movingTargetDistance(), 0);
-    CHECK_EQ(r.radar->movingTargetEnergy(), 0);
-    CHECK_EQ(r.radar->stationaryTargetDistance(), 0);
-    CHECK_EQ(r.radar->stationaryTargetEnergy(), 0);
-    CHECK_EQ(r.radar->detectionDistance(), 0);
-    r.deliver(BASIC_DS); // the next data frame makes them valid again
-    CHECK(r.radar->hasTargetData());
     CHECK_EQ(r.radar->target(), 2);
+    CHECK_EQ(r.radar->movingTargetDistance(), 0x51);
     CHECK_EQ(r.radar->stationaryTargetEnergy(), 0x3B);
+    const unsigned long ackAt = r.radar->ackMillis();
+    r.deliver(basicFrame(1, 111, 11, 0, 0, 111)); // a data frame does not touch the ACK
+    CHECK_EQ(r.radar->ackMillis(), ackAt);
+    CHECK(r.radar->dataMillis() > dataAt);
+    CHECK_EQ(r.radar->detectionDistance(), 111);
 }
 
 TEST(data_availability_per_frame_type) // H-6
@@ -924,9 +929,197 @@ TEST(light_level_and_out_state_need_engineering_frame) // H-7 with the H-6 rules
     CHECK_EQ(r.radar->lightLevel(), 0);
     CHECK(!r.radar->outPinState());
     r.deliver(ENGINEERING_DS);
-    r.radar->reqFirmwareVersion(); // an ACK is the last frame
-    CHECK_EQ(r.radar->lightLevel(), 0);
-    CHECK(!r.radar->outPinState());
+    r.radar->reqFirmwareVersion(); // the ACK has its own buffer: the engineering data is kept (1.1.0)
+    CHECK_EQ(r.radar->lightLevel(), 0x60);
+    CHECK(r.radar->outPinState());
+}
+
+// ================================================================ circular buffer (1.1.0)
+
+// feeds the bytes in blocks of the given size, 1 ms apart, and collects the detection distance of every new data frame
+static std::vector<uint16_t> feedInBlocks(Rig& r, const Bytes& in, size_t block)
+{
+    std::vector<uint16_t> seen;
+    unsigned long last = r.radar->dataMillis();
+    for (size_t i = 0; i < in.size(); i += block)
+    {
+        fake::advanceMicros(1000);
+        r.port.feed(Bytes(in.begin() + i, in.begin() + std::min(in.size(), i + block)));
+        r.radar->read();
+        if (r.radar->dataMillis() != last)
+        {
+            last = r.radar->dataMillis();
+            seen.push_back(r.radar->detectionDistance());
+        }
+    }
+    return seen;
+}
+
+TEST(frames_across_the_end_of_the_circular_buffer) // every position of the frame start in the buffer
+{
+    for (int kind = 0; kind < 2; kind++)
+        for (int shift = 0; shift < HLK_LD2410_RING_SIZE; shift++)
+        {
+            Rig r;
+            r.deliver(Bytes(shift, 0x00)); // moves the start of the next frame by shift bytes
+            Bytes f = kind ? ENGINEERING_DS : basicFrame(1, 0, 0, 0, 0, static_cast<uint16_t>(shift));
+            r.deliver(f);
+            CHECK_EQ(r.radar->frameType(), kind ? R::ENGINEERING_DATA : R::BASIC_DATA);
+            if (kind)
+            {
+                CHECK_EQ(r.radar->restingEnergyAtDistance(8), 0x04);
+                CHECK_EQ(r.radar->lightLevel(), 0x60);
+            }
+            else
+                CHECK_EQ(r.radar->detectionDistance(), shift);
+            r.deliver(basicFrame(2, 0, 0, 0, 0, 7)); // and the next one after it
+            CHECK_EQ(r.radar->detectionDistance(), 7);
+        }
+}
+
+TEST(every_single_byte_error_in_blocks) // a lost, changed or inserted byte at every position, in different blocks
+{
+    const Bytes a = basicFrame(1, 0, 0, 0, 0, 1111), c = basicFrame(3, 0, 0, 0, 0, 3333);
+    const Bytes b = basicFrame(2, 0, 0, 0, 0, 2222);
+    const size_t blocks[] = { 1, 5, 23, 64, 200 };
+    for (int kind = 0; kind < 3; kind++)
+        for (size_t at = 0; at < b.size(); at++)
+            for (size_t block : blocks)
+            {
+                Bytes bad = b;
+                if (kind == 0) bad.erase(bad.begin() + at);
+                if (kind == 1) bad[at] ^= 0x10;
+                if (kind == 2) bad.insert(bad.begin() + at, 0xF4);
+                Rig r;
+                const std::vector<uint16_t> seen = feedInBlocks(r, concat({ a, bad, c }), block);
+                // the frames on both sides are never lost (in one block only the last one is visible)
+                CHECK(!seen.empty() && seen.back() == 3333);
+                if (block <= 23)
+                    CHECK(seen.front() == 1111);
+                for (uint16_t d : seen) // a damaged frame can only be accepted if the change is in a value
+                    CHECK(d == 1111 || d == 2222 || d == 3333 || kind == 1);
+            }
+}
+
+TEST(read_completes_a_frame_left_in_the_buffer_by_a_command)
+{
+    Rig r;
+    r.deliver(BASIC_DS);
+    CHECK(r.radar->enableConfigMode());
+    r.sim.afterNextAck = basicFrame(1, 0, 0, 0, 0, 4444); // comes with the ACK, in the same block
+    CHECK(r.radar->disableConfigMode());                  // stops at the ACK, the data frame waits in the buffer
+    CHECK(r.port.rx.empty());
+    CHECK_EQ(r.radar->read(), 0);                         // nothing new from the UART...
+    CHECK_EQ(r.radar->detectionDistance(), 4444);         // ...but the frame is completed
+}
+
+TEST(long_false_ack_header_delays_but_loses_nothing)
+{
+    Rig r;
+    // a false ACK header with the longest accepted length (64 bytes in all), then three data frames
+    const Bytes in = concat({ Bytes{ 0xFD, 0xFC, 0xFB, 0xFA, 54, 0x00 }, basicFrame(1, 0, 0, 0, 0, 1), basicFrame(1, 0, 0, 0, 0, 2),
+        basicFrame(1, 0, 0, 0, 0, 3), basicFrame(1, 0, 0, 0, 0, 4) });
+    const std::vector<uint16_t> seen = feedInBlocks(r, in, 1);
+    // frames 1 and 2 lie inside the false frame: both are completed in the read() that rejects it, so only 2 is seen
+    CHECK(seen == std::vector<uint16_t>({ 2, 3, 4 }));
+    Rig r2; // one byte longer: rejected at once
+    r2.deliver(concat({ Bytes{ 0xFD, 0xFC, 0xFB, 0xFA, 55, 0x00 }, basicFrame(1, 0, 0, 0, 0, 9) }));
+    CHECK_EQ(r2.radar->detectionDistance(), 9);
+}
+
+TEST(more_bytes_than_the_circular_buffer_in_one_read)
+{
+    Rig r;
+    Bytes in;
+    for (int i = 0; i < 40; i++) // noise made of header bytes between the frames
+        in.insert(in.end(), { 0xF4, 0xF3, 0xFD, 0xFC, 0xFB });
+    for (int i = 1; i <= 20; i++)
+        in = concat({ in, basicFrame(1, 0, 0, 0, 0, static_cast<uint16_t>(i)), ENGINEERING_DS });
+    in = concat({ in, basicFrame(1, 0, 0, 0, 0, 77) });
+    r.deliver(in);
+    CHECK(r.port.rx.empty());
+    CHECK_EQ(r.radar->detectionDistance(), 77);
+}
+
+TEST(no_old_data_after_restart)
+{
+    Rig r;
+    r.deliver(BASIC_DS);
+    const unsigned long dataAt = r.radar->dataMillis();
+    CHECK(r.radar->restart());
+    CHECK(!r.radar->hasTargetData());
+    CHECK_EQ(r.radar->frameType(), R::UNKNOWN_FRAME);
+    CHECK_EQ(r.radar->target(), 0);
+    CHECK_EQ(r.radar->dataMillis(), dataAt); // kept: a sketch does not see a new frame
+    r.deliver(BASIC_DS);
+    CHECK(r.radar->hasTargetData());
+    CHECK(r.radar->dataMillis() != dataAt);
+}
+
+TEST(frame_time_is_taken_on_completion)
+{
+    Rig r;
+    CHECK_EQ(r.radar->dataMillis(), 0);
+    fake::advanceMicros(1000000);
+    r.port.feed(Bytes(ENGINEERING_DS.begin(), ENGINEERING_DS.begin() + 20));
+    r.radar->read();
+    CHECK_EQ(r.radar->dataMillis(), 0); // being received
+    CHECK(!r.radar->hasTargetData());
+    fake::advanceMicros(8000);
+    r.port.feed(Bytes(ENGINEERING_DS.begin() + 20, ENGINEERING_DS.end()));
+    r.radar->read();
+    CHECK_EQ(r.radar->dataMillis(), 1008);
+    CHECK_EQ(r.radar->frameType(), R::ENGINEERING_DATA);
+}
+
+TEST(buffers_are_aligned_to_4_bytes)
+{
+    CHECK(alignof(R) >= 4);
+    CHECK_EQ(HLK_LD2410_MAX_FRAME % 4, 0);
+}
+
+// a UART that checks that readBytes() is never asked for bytes that are not there (it would wait for its timeout)
+struct StrictSerial : FakeSerial
+{
+    int calls = 0, tooMany = 0;
+    size_t readBytes(uint8_t* buf, size_t len) override
+    {
+        calls++;
+        if (len > rx.size())
+            tooMany++;
+        return FakeSerial::readBytes(buf, len);
+    }
+};
+
+TEST(read_bytes_only_what_is_available)
+{
+    StrictSerial port;
+    Fresh<R> radar;
+    radar->begin(port);
+    Bytes in;
+    for (int i = 0; i < 30; i++)
+        in = concat({ in, ENGINEERING_DS, Bytes{ 0x00, 0xF4 } });
+    size_t taken = 0;
+    for (size_t i = 0; i < in.size(); i += 37)
+    {
+        port.feed(Bytes(in.begin() + i, in.begin() + std::min(in.size(), i + 37)));
+        taken += radar->read();
+    }
+    CHECK_EQ(taken, in.size());
+    CHECK_EQ(port.tooMany, 0);
+    CHECK(port.calls < 3 * 40); // in blocks, not byte by byte
+    CHECK_EQ(radar->lightLevel(), 0x60);
+}
+
+TEST(enable_config_mode_drops_the_buffered_bytes)
+{
+    Rig r;
+    r.port.feed(Bytes(ENGINEERING_DS.begin(), ENGINEERING_DS.begin() + 30)); // half a frame in the buffer
+    r.radar->read();
+    CHECK(r.radar->enableConfigMode());
+    CHECK(r.radar->disableConfigMode());
+    r.deliver(Bytes(ENGINEERING_DS.begin() + 30, ENGINEERING_DS.end())); // the rest must not complete it
+    CHECK(!r.radar->hasTargetData());
 }
 
 // ================================================================ debugging helpers
@@ -937,19 +1130,206 @@ struct CapturePrint : Print
     size_t write(uint8_t c) override { text += static_cast<char>(c); return 1; }
 };
 
-TEST(dump_frame_with_literals_and_strings) // _dumpFrame: const char* and const String& labels, any Print
+// ================================================================ one command path, new functions (1.1.0)
+
+TEST(every_read_rejects_an_ack_without_its_data) // the length check of reqAuxControl() now applies to all reads
 {
-    const uint8_t data[] = { 0x00, 0x0A, 0xF4, 0xFF };
+    Rig r;
+    CHECK_EQ(r.radar->reqParameters().maxDistanceGateN, 8); // a long ACK stays in the ACK buffer
+    r.sim.shortAckOf = 0x00A0;
+    CHECK_EQ(r.radar->reqFirmwareVersion().major, 0);
+    R::FirmwareVersion v = { 1, 2, 3, 4 };
+    CHECK(!r.radar->reqFirmwareVersion(v));
+    CHECK_EQ(v.type, 1); // unchanged
+    r.sim.shortAckOf = 0x0061;
+    CHECK_EQ(r.radar->reqParameters().maxDistanceGateN, 0);
+    r.sim.shortAckOf = 0x00A5;
+    CHECK_EQ(r.radar->reqMacAddress().mac[0], 0);
+    r.sim.shortAckOf = 0x00AB;
+    CHECK_EQ(r.radar->reqDistanceResolution(), R::DR_ERROR);
+    r.sim.shortAckOf = 0xffff;
+    CHECK_EQ(r.radar->reqDistanceResolution(), R::DR_0_75);
+    CHECK(!r.radar->enableConfigMode() || r.radar->disableConfigMode()); // the radar is not left in config mode
+    CHECK(!r.sim.configMode);
+}
+
+TEST(read_functions_with_a_result_flag)
+{
+    Rig r;
+    R::FirmwareVersion v = {};
+    CHECK(r.radar->reqFirmwareVersion(v));
+    CHECK_EQ(v.major, 1);
+    CHECK_EQ(v.bugfix, 0x22062416);
+    R::RadarParameters p = {};
+    CHECK(r.radar->reqParameters(p));
+    CHECK_EQ(p.maxDistanceGateN, 8);
+    CHECK_EQ(p.restSensitivityDistanceGate[2], 40);
+    R::MACaddress m = {};
+    CHECK(r.radar->reqMacAddress(m));
+    CHECK_EQ(m.mac[0], 0x8F);
+    CHECK_EQ(m.mac[5], 0x65);
+    CHECK(!r.sim.configMode);
+    // failures leave the outputs unchanged
+    r.sim.failCommand = 0x0061;
+    p.maxDistanceGateN = 77;
+    CHECK(!r.radar->reqParameters(p));
+    CHECK_EQ(p.maxDistanceGateN, 77);
+    r.sim.mute = true;
+    m.mac[0] = 0x11;
+    CHECK(!r.radar->reqMacAddress(m));
+    CHECK_EQ(m.mac[0], 0x11);
+}
+
+TEST(read_functions_in_one_config_session)
+{
+    Rig r;
+    CHECK(r.radar->enableConfigMode());
+    r.port.sent.clear();
+    R::FirmwareVersion v = {};
+    R::RadarParameters p = {};
+    CHECK(r.radar->reqFirmwareVersion(v));
+    CHECK(r.radar->reqParameters(p));
+    CHECK_EQ(r.port.sent.size(), 2); // no enable / end config in between
+    CHECK(r.sim.configMode);
+    CHECK(r.radar->disableConfigMode());
+}
+
+TEST(baud_rate_codes_and_speeds)
+{
+    const unsigned long speeds[] = { 9600, 19200, 38400, 57600, 115200, 230400, 256000, 460800 };
+    for (int i = 0; i < 8; i++)
+    {
+        const R::BaudRate code = static_cast<R::BaudRate>(R::BAUD_9600 + i);
+        CHECK_EQ(R::baudValue(code), speeds[i]);
+        CHECK_EQ(R::baudCode(speeds[i]), code);
+    }
+    CHECK_EQ(R::baudValue(R::BAUD_256000), 256000);
+    CHECK_EQ(R::baudCode(256000), R::BAUD_256000);
+    CHECK_EQ(R::baudValue(R::BAUD_UNKNOWN), 0);
+    CHECK_EQ(R::baudValue(static_cast<R::BaudRate>(9)), 0);
+    CHECK_EQ(R::baudCode(9601), R::BAUD_UNKNOWN);
+    CHECK_EQ(R::baudCode(0), R::BAUD_UNKNOWN);
+}
+
+TEST(new_data_once_per_data_frame)
+{
+    Rig r;
+    CHECK(!r.radar->newData());
+    r.deliver(BASIC_DS);
+    CHECK(r.radar->newData());
+    CHECK(!r.radar->newData()); // reported once
+    r.radar->read();
+    CHECK(!r.radar->newData()); // nothing new
+    fake::advanceMicros(100000);
+    r.port.feed(concat({ BASIC_DS, ENGINEERING_DS }));
+    r.radar->read();
+    CHECK(r.radar->newData()); // two frames, reported once, the getters show the last
+    CHECK(!r.radar->newData());
+    CHECK(r.radar->hasEngineeringData());
+}
+
+TEST(new_data_ignores_acks_and_counts_frames_inside_commands)
+{
+    Rig r;
+    CHECK(r.radar->reqFirmwareVersion().major == 1);
+    CHECK(!r.radar->newData()); // ACKs are not data
+    r.sim.beforeNextAck = BASIC_DS; // a data frame before the ACK of enable config
+    CHECK(r.radar->enableEngineeringMode());
+    CHECK(r.radar->newData()); // received inside the command, read() returns nothing for it
+    r.radar->read();
+    CHECK(!r.radar->newData());
+}
+
+TEST(new_data_is_cleared_by_restart)
+{
+    Rig r;
+    r.deliver(BASIC_DS);
+    CHECK(r.radar->restart());
+    CHECK(!r.radar->newData());
+    r.deliver(BASIC_DS);
+    CHECK(r.radar->newData());
+}
+
+TEST(one_shot_command_keeps_only_the_inter_command_delay) // no extra pause of the delay before end config
+{
+    Rig r;
+    r.radar->setInterCommandDelay(50);
+    r.sim.ackDelayMs = 20;
+    fake::advanceMicros(1000000); // long after the last command
+    const unsigned long start = millis();
+    CHECK(r.radar->enableEngineeringMode()); // enable config, the command, end config
+    const unsigned long took = millis() - start;
+    // sent at 0, 50 and 100 ms (the pause counts from the previous command), the last ACK 20 ms later
+    CHECK(took >= 120);
+    CHECK(took < 125); // 1.0.0 waited 1 + 50 ms after the ACK of the command: 141 ms
+}
+
+TEST(dump_frame_and_ack_frame) // always print, whatever the log level
+{
+    Rig r;
     CapturePrint out;
-    R::_dumpFrame(data, 4, ">>[", "]", out);
-    CHECK(out.text == ">>[000af4ff]\r\n");
+    r.radar->dumpFrame(out);
+    r.radar->dumpAckFrame(out);
+    CHECK(out.text == "[]\r\n[]\r\n"); // nothing received yet
     out.text.clear();
-    const String pre("<<["), post("]");
-    R::_dumpFrame(data, 2, pre, post, out);
-    CHECK(out.text == "<<[000a]\r\n");
+    r.deliver(BASIC_DS);
+    r.radar->dumpFrame(out);
+    CHECK(out.text == "[f4f3f2f10d0002aa0251000000003b00005500f8f7f6f5]\r\n");
     out.text.clear();
-    R::_dumpFrame(data, 0, "", "", out);
-    CHECK(out.text == "\r\n");
+    CHECK(r.radar->enableConfigMode());
+    CHECK(r.radar->reqFirmwareVersion().major == 1);
+    r.radar->dumpAckFrame(out);
+    CHECK(out.text == "[fdfcfbfa0c00a00100000001020116240622" "04030201]\r\n");
+    out.text.clear();
+    CHECK(r.radar->disableConfigMode());
+    r.radar->dumpAckFrame(out);
+    CHECK(out.text == "[fdfcfbfa0400fe01000004030201]\r\n");
+    out.text.clear();
+    CHECK(r.radar->restart());
+    r.radar->dumpFrame(out);
+    r.radar->dumpAckFrame(out);
+    CHECK(out.text == "[]\r\n[]\r\n"); // forgotten by restart()
+}
+
+TEST(send_raw_frame_and_check_its_ack) // the low-level functions used by ack_timing
+{
+    Rig r;
+    CHECK_EQ(r.radar->lastAckReply(), 0);
+    CHECK(r.radar->enableConfigMode());
+    const uint8_t readFirmware[] = { 0xFD, 0xFC, 0xFB, 0xFA, 0x02, 0x00, 0xA0, 0x00, 0x04, 0x03, 0x02, 0x01 };
+    const unsigned long before = r.radar->ackMillis();
+    fake::advanceMicros(5000);
+    r.port.sent.clear();
+    r.radar->sendRaw(readFirmware, sizeof(readFirmware));
+    CHECK_EQ(r.port.sent.size(), 1);
+    CHECK(r.port.sent.size() == 1 && r.port.sent[0] == Bytes(readFirmware, readFirmware + sizeof(readFirmware)));
+    r.radar->read();
+    CHECK(r.radar->ackMillis() != before);
+    CHECK_EQ(r.radar->lastAckReply(), 0x01A0);
+    CHECK_EQ(r.radar->lastAckStatus(), 0);
+    r.sim.failCommand = 0x00A0;
+    r.radar->sendRaw(readFirmware, sizeof(readFirmware));
+    r.radar->read();
+    CHECK_EQ(r.radar->lastAckReply(), 0x01A0);
+    CHECK_EQ(r.radar->lastAckStatus(), 1);
+    CHECK(r.sim.configMode); // sendRaw() does not end the configuration mode
+}
+
+TEST(old_name_of_data_millis)
+{
+    Rig r;
+    r.deliver(BASIC_DS);
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+    CHECK_EQ(r.radar->frameStartMillis(), r.radar->dataMillis());
+#pragma GCC diagnostic pop
+    CHECK_EQ(r.radar->dataMillis(), 100);
+}
+
+TEST(version_macros)
+{
+    CHECK(std::string(HLK_LD2410_VERSION) == "1.1.0");
+    CHECK_EQ(HLK_LD2410_VERSION_MAJOR * 10000 + HLK_LD2410_VERSION_MINOR * 100 + HLK_LD2410_VERSION_PATCH, 10100);
 }
 
 // ================================================================ logging (H-8)
@@ -1008,24 +1388,6 @@ TEST(frame_dumps_only_when_compiled_in_and_enabled)
 #else
     CHECK(log.text.find(">>[") == std::string::npos); // not compiled in (_LOG_LEVEL < 7)
 #endif
-}
-
-TEST(dump_helpers_only_when_frame_dumps_compiled_in) // as in 0.9.3: no output at the default _LOG_LEVEL
-{
-    Rig r;
-    r.deliver(BASIC_DS);
-    CapturePrint out;
-    r.radar->_dumpLastFrame("L", out);
-    r.radar->_dumpCurrentFrame("C", out);
-#if HLK_LD2410_LOG_LEVEL >= 7
-    CHECK(out.text.find("L[f4f3f2f1") != std::string::npos);
-    CHECK(out.text.find("C[") != std::string::npos);
-#else
-    CHECK(out.text.empty());
-#endif
-    out.text.clear();
-    R::_dumpFrame(BASIC_DS.data(), 4, "<", ">", out); // always prints
-    CHECK(out.text == "<f4f3f2f1>\n" || out.text == "<f4f3f2f1>\r\n");
 }
 
 int main()

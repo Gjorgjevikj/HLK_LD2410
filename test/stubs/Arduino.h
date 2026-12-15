@@ -84,7 +84,7 @@ public:
     virtual int available() = 0;
     virtual int read() = 0;
     virtual int peek() { return -1; }
-    size_t readBytes(uint8_t* buf, size_t len)
+    virtual size_t readBytes(uint8_t* buf, size_t len) // virtual as on ESP32 (HardwareSerial reads blocks)
     {
         size_t n = 0;
         while (n < len)

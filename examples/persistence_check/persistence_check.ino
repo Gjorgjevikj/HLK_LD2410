@@ -51,11 +51,11 @@ const char* ORIG_KEY = "orig2";
 bool readSnapshot(Snapshot& s)
 {
     bool ok = radar.enableConfigMode();
-    s.par = radar.reqParameters();
+    ok = radar.reqParameters(s.par) && ok;
     s.resolution = radar.reqDistanceResolution();
     s.auxOk = radar.reqAuxControl(s.aux); // optional - not a failure if the module does not support it
     ok = radar.disableConfigMode() && ok;
-    return ok && s.par.maxDistanceGateN != 0 && s.resolution != HLK_LD2410::DR_ERROR;
+    return ok && s.resolution != HLK_LD2410::DR_ERROR;
 }
 
 void printSnapshot(const char* title, const Snapshot& s)

@@ -54,7 +54,11 @@
 
     Send 'r' in the serial monitor to run the test again.
 
-    Wiring: LD2410 TX -> RADAR_RX_PIN, LD2410 RX -> RADAR_TX_PIN, 5V, GND.
+    Results on real modules: ld2410.out.txt (LD2410) and RD-01.out.txt (Ai-Thinker RD-01) in this folder.
+    No pause between the commands was needed on either; the suggested ACK timeout was 50 ms for the LD2410
+    and 100 ms for the RD-01.
+
+    Wiring: LD2410 TX -> RADAR_RX_PIN, LD2410 RX -> RADAR_TX_PIN, 5V, GND (the RD-01 at 3.3 V).
 */
 #include <HLK_LD2410.h>
 
@@ -73,13 +77,13 @@
 
 #define LONG_DELAY_MS 200UL      // pause between the commands while measuring (surely long enough)
 #define LONG_TIMEOUT_MS 1000UL   // wait for an ACK in the session (surely long enough)
-#define ENABLE_TIMEOUT_MS 400UL  // wait for the ACK of "enable config" while reporting; also the longest timeout suggested for it
+#define ENABLE_TIMEOUT_MS 150UL  // wait for the ACK of "enable config" while reporting; also the longest timeout suggested for it
 #define REPORT_INTERVAL_MS 100   // the radar sends a data frame about every 100 ms
 #define REPORT_TIMEOUT_MS 2000UL // give up waiting for a data frame after this time
 #define MAX_FAILURES 5           // give up a step after this many failures
 
-const unsigned long sweepDelays[] = { 100, 50, 30, 20, 10, 5, 2, 0 }; // pauses in ms, descending (A)
-const unsigned long tolerances[] = { 10, 20, 40, 60, 80, 100, 150, 200, 300, ENABLE_TIMEOUT_MS }; // timeouts in ms, ascending (B, C)
+const unsigned long sweepDelays[] = { 50, 30, 20, 10, 5, 2, 1, 0 }; // pauses in ms, descending (A)
+const unsigned long tolerances[] = { 10, 20, 40, 60, 80, 100, ENABLE_TIMEOUT_MS }; // timeouts in ms, ascending (B, C)
 const int N_TOLERANCES = sizeof(tolerances) / sizeof(tolerances[0]);
 
 enum Situation { CONFIG_SESSION, REPORTING_BASIC, REPORTING_ENGINEERING, N_SITUATIONS };
@@ -199,8 +203,8 @@ Result issue(Command& c, unsigned long timeout = LONG_TIMEOUT_MS)
         frame[n++] = i;
 
     radar.read(); // process what has been received until now
-    const unsigned long previousFrame = radar.frameStartMillis();
-    radar.write(frame, n); // waits for the inter-command delay and returns when the last byte has been sent
+    const unsigned long previousAck = radar.ackMillis();
+    radar.sendRaw(frame, n); // waits for the inter-command delay and returns when the last byte has been sent
     const unsigned long sentAt = micros();
     while (micros() - sentAt < timeout * 1000UL)
     {
@@ -209,10 +213,10 @@ Result issue(Command& c, unsigned long timeout = LONG_TIMEOUT_MS)
             yield();
             continue;
         }
-        if (radar.frameType() != HLK_LD2410::ACK_FRAME || radar.frameStartMillis() == previousFrame)
-            continue; // no new ACK frame yet
+        if (radar.ackMillis() == previousAck)
+            continue; // no new ACK frame yet (data frames have their own buffer)
         const unsigned long us = micros() - sentAt;
-        if (!radar.commandAccknowledged(c.cmd, true, true)) // checks the command word and the status
+        if (radar.lastAckReply() != (c.cmd | 0x0100) || radar.lastAckStatus() != 0) // the command word and the status
             return REJECTED;
         c.acked++;
         c.sumUs += us;
@@ -263,14 +267,14 @@ HLK_LD2410::FrameType reportType(Situation s)
 bool waitForReport(HLK_LD2410::FrameType type)
 {
     radar.read();
-    const unsigned long previousFrame = radar.frameStartMillis();
+    radar.newData(); // forget the frames received until now
     const unsigned long start = millis();
     while (millis() - start < REPORT_TIMEOUT_MS)
     {
-        if (radar.read() == 0)
-            yield();
-        else if (radar.frameStartMillis() != previousFrame && radar.frameType() == type)
+        radar.read();
+        if (radar.newData() && radar.frameType() == type)
             return true;
+        yield();
     }
     return false;
 }
@@ -414,10 +418,34 @@ bool libraryCall(const Command& c)
         return radar.setDistanceAndDuration(original.maxMovingDistanceGateN, original.maxStaticDistanceGateN, original.noPersonDuration);
     case HLK_LD2410::SET_GATE_SENS_CONFIG:
         return radar.setSensitivity(TEST_GATE, original.motionSensitivityDistanceGate[TEST_GATE], original.restSensitivityDistanceGate[TEST_GATE]);
+    case HLK_LD2410::READ_FIRMWARE_VERSION:
+    {
+        HLK_LD2410::FirmwareVersion v;
+        return radar.reqFirmwareVersion(v);
+    }
+    case HLK_LD2410::READ_PARAMETER:
+    {
+        HLK_LD2410::RadarParameters p;
+        return radar.reqParameters(p);
+    }
+    case HLK_LD2410::ENABLE_ENGINEERING_MODE:
+        return radar.enableEngineeringMode();
+    case HLK_LD2410::DISABLE_ENGINEERING_MODE:
+        return radar.disableEngineeringMode();
     case HLK_LD2410::READ_MAC_ADDRESS:
-        return radar.sendCommand(c.cmd, 0x0001);
+    {
+        HLK_LD2410::MACaddress m;
+        return radar.reqMacAddress(m);
+    }
+    case HLK_LD2410::READ_DISTANCE_RESOLUTION:
+        return radar.reqDistanceResolution() != HLK_LD2410::DR_ERROR;
+    case HLK_LD2410::READ_AUX_CONTROL:
+    {
+        HLK_LD2410::AuxControl a;
+        return radar.reqAuxControl(a);
+    }
     default:
-        return radar.sendCommand(c.cmd);
+        return false; // a command without a library function here
     }
 }
 
@@ -625,8 +653,7 @@ void runTest()
 {
     Serial.println("\nACK timing test");
     safeTiming();
-    original = radar.reqParameters();
-    if (original.maxDistanceGateN == 0)
+    if (!radar.reqParameters(original))
     {
         Serial.println("The radar does not answer - check the wiring and RADAR_BAUD. Send 'r' to try again.");
         return;

@@ -48,8 +48,9 @@
 #define RADAR_RX_PIN 26 // ESP32 pin connected to the radar TX
 #define RADAR_TX_PIN 27 // ESP32 pin connected to the radar RX
 
-// safe for all the modules (also the RD-01)
-#define INTER_COMMAND_DELAY_MS 50
+// no pause between the commands is needed (measured with ack_timing); the ACK timeout is longer than needed
+// (50 ms LD2410, 100 ms RD-01), because restart, factory reset, baud rate and Bluetooth were not measured
+#define INTER_COMMAND_DELAY_MS 0
 #define ACK_TIMEOUT_MS 250
 
 #define WIFI_TIMEOUT_MS 20000 // how long to try to join the network

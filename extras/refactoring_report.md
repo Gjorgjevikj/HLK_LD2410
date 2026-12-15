@@ -247,7 +247,7 @@ Steps 1 to 4 fit in a 1.2.0 without breaking anything. Steps 5 and 6 change the 
 
 ## Implementation
 
-Steps 1 to 7 are implemented on `LD2410circ` (not committed), all inside 1.1.0, which is not released yet. Decisions taken on the way:
+Steps 1 to 7 are implemented on `LD2410circ` (commit `d09880c`), all inside 1.1.0. Decisions taken on the way:
 
 - **Step 5:** `write()` became the public `sendRaw()`; new read-only `lastAckReply()` and `lastAckStatus()`. `sendCommand()`, `commandAccknowledged()`, `setParameters()` are private, `readAckFrame()` is removed. `ack_timing` measures as before with `sendRaw()`, `ackMillis()`, `lastAckReply()`, `lastAckStatus()`, and its verification step calls the public functions.
 - **Step 6:** removed instead of deprecated: `frameType(CURRENT_FRAME)`, `frameStartMillis(false)`, `FrameCL`, `lastFillTS`. `frameStartMillis()` is renamed to `dataMillis()` (pairs with `ackMillis()`); the old name stays as a `[[deprecated]]` alias. `UNIDENTIFIED_FRAME` and `ACK_FRAME` stay in `FrameType` for compatibility, documented as not returned.

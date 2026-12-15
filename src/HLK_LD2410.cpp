@@ -149,6 +149,8 @@ int HLK_LD2410::read()
     return rc;
 }
 
+// sends a complete frame: first waits until the inter-command delay since the previous command has passed,
+// returns when all the bytes have been sent (flush)
 void HLK_LD2410::sendRaw(const uint8_t* data, int size)
 {
     DEBUG_DUMP_FRAME(data, size, ">>[","]");
@@ -215,6 +217,7 @@ bool HLK_LD2410::waitForAck(RadarCommand cmd)
     return false;
 }
 
+// sends "enable configuration mode" up to attempts times; the ACK also carries the protocol version
 bool HLK_LD2410::enableConfigMode(uint8_t attempts)
 {
     const static REQframeCommandWithValue cmdEnableConfMode = { CMD_FRAME_HEADER, 0x0004, ENABLE_CONFIG_MODE, 0x0001, CMD_FRAME_TRAILER };

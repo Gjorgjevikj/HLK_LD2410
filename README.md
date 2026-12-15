@@ -1,4 +1,4 @@
-# HLK_LD2410
+# ![HLK-LD2410libLogoSmall](extras/logo.png) HLK_LD2410
 
 [![CI](https://github.com/Gjorgjevikj/HLK_LD2410/actions/workflows/ci.yml/badge.svg)](https://github.com/Gjorgjevikj/HLK_LD2410/actions/workflows/ci.yml)
 
@@ -35,6 +35,7 @@ It was used for data collection in research projects on human activity recogniti
 <a name="contents"></a>
 ## Contents
 
+- [What is new in 1.1.0](#whats-new)
 - [Installation](#installation)
 - [Wiring](#wiring)
 - [Quick start](#quick-start)
@@ -43,12 +44,27 @@ It was used for data collection in research projects on human activity recogniti
 - [History of changes](#history-of-changes)
 - [License](#license)
 
+<a name="whats-new"></a>
+## What is new in 1.1.0
+
+Version 1.1.0 is a **major refactoring** of the library. If you installed it with the Library Manager, the IDE offers it as an update. Most sketches work without changes; read the list below if yours uses the time of the frames, the frame type or the low-level functions.
+
+- **Reading:** the frames are read in blocks through a circular buffer. The last data frame and the last ACK frame are kept in separate buffers, so the getters keep returning the target data while a configuration command runs. After `restart()` there is no old target data until the first new frame.
+- **New:** `newData()` tells when a new data frame has arrived. `reqParameters(p)`, `reqFirmwareVersion(v)` and `reqMacAddress(m)` return `true` on success. `baudValue()` and `baudCode()` convert between baud rates and their codes. `ackMillis()` is the time of the last ACK. Version macros `HLK_LD2410_VERSION`, `HLK_LD2410_VERSION_MAJOR`, `_MINOR` and `_PATCH`.
+- **Renamed:** `frameStartMillis()` is now `dataMillis()`, the time the last data frame was completed. The old name still works, but the compiler warns that it is deprecated.
+- **Changed:** `frameType()` and `dataMillis()` have no parameter (`CURRENT_FRAME` is removed), and `frameType()` describes the last data frame, never an ACK. All configuration commands go through one function and every read checks that the ACK carries its data.
+- **Low level:** `write()` is renamed to `sendRaw()`. `sendCommand()`, `commandAccknowledged()` and `setParameters()` are no longer public; use the configuration functions, or `sendRaw()` with `lastAckReply()` and `lastAckStatus()`. `dumpFrame(Print&)` and `dumpAckFrame(Print&)` replace the `_dump...` functions. `readAckFrame()` and `RECEIVE_BUFFER_SIZE` are removed.
+- **Timing:** measured with the `ack_timing` example, the default ACK timeout of **50 ms is a safe choice for the LD2410**, and **100 ms for the RD-01**. A pause between the commands (`setInterCommandDelay()`, `INTER_COMMAND_DELAY_MS` in the examples) is probably not needed: it is kept, with the value 0. See [Timing and the RD-01](#timing).
+- **Tested:** all the examples were run on real hardware, an ESP32 with LD2410 modules and with an RD-01. The 85 automated tests run on a PC with a simulated radar.
+
+The complete list is in the [History of changes](#history-of-changes).
+
 <a name="installation"></a>
 ## Installation
 
 The library needs the [ESP32 board package](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) and no other libraries. Only the `radar_web` example needs two more, see [Examples](#examples).
 
-**Arduino IDE, Library Manager:** open *Tools > Manage Libraries...*, search for `HLK_LD2410` and click *Install*. If it is not listed, use the ZIP file.
+**Arduino IDE, Library Manager:** open *Tools > Manage Libraries...*, search for `HLK_LD2410` and click *Install*. An installed older version is updated there too (*Update*). If it is not listed, use the ZIP file.
 
 **Arduino IDE, ZIP file:** on the GitHub page choose *Code > Download ZIP*, then in the IDE *Sketch > Include Library > Add .ZIP Library...*
 
@@ -293,6 +309,7 @@ The ACK frames have their own buffer, so during and after a command the getters 
 
 A new baud rate, a new distance resolution and a factory reset take effect after `restart()`. After a change of the baud rate start the UART again at the new speed.
 
+<a name="timing"></a>
 ### Timing and the RD-01
 
 Two settings control the timing of the commands:
@@ -300,15 +317,21 @@ Two settings control the timing of the commands:
 - `setFrameTimeOut()`: how long to wait for the ACK, 50 ms by default
 - `setInterCommandDelay()`: the shortest pause between two commands, 0 by default
 
-The RD-01 answers more slowly and needs a pause between the commands:
+The `ack_timing` example measures how fast your module answers and suggests values for both. The results on real modules are in [`ld2410.out.txt`](https://github.com/Gjorgjevikj/HLK_LD2410/blob/master/examples/ack_timing/ld2410.out.txt) and [`RD-01.out.txt`](https://github.com/Gjorgjevikj/HLK_LD2410/blob/master/examples/ack_timing/RD-01.out.txt):
+
+| Module | ACK delay, average | ACK delay, longest | Suggested ACK timeout | Suggested pause |
+|---|---|---|---|---|
+| LD2410 | about 4 ms | about 21 ms | **50 ms** (the default) | 0 |
+| RD-01 | about 11 ms | about 43 ms (entering configuration mode while reporting) | **100 ms** | 0 |
+
+So no pause between the commands is needed: the library always waits for the ACK of a command before it sends the next one. The setting is kept, with the value 0, for modules that may need it (`INTER_COMMAND_DELAY_MS` in the examples). The RD-01 answers more slowly, so give it a longer timeout:
 
 ```cpp
 radar.begin(Serial1);
-radar.setInterCommandDelay(50);
-radar.setFrameTimeOut(100);
+radar.setFrameTimeOut(100); // RD-01
 ```
 
-The `ack_timing` example measures your module and suggests values for both.
+Restart, factory reset, baud rate and Bluetooth commands were not measured, so `radar_menu` and `radar_web` wait up to 250 ms for every ACK.
 
 The RD-01 protocol document describes only the basic commands: configuration mode, parameters, engineering mode and sensitivity. The other functions may return `false` or zeros on it.
 
@@ -451,7 +474,7 @@ The functions that return `bool` return `true` if the radar confirmed the comman
 
 | Version | Date | Changes |
 |---|---|---|
-| 1.1.0 | 13.12.2026 | Frames are read in blocks through a circular buffer, and the last data frame and the last ACK are kept in separate buffers. Changed behaviour: the getters keep the target data during configuration commands; `frameType()` describes the last data frame and never returns `ACK_FRAME`; `frameStartMillis()` is renamed to `dataMillis()` (the old name is deprecated): it is the time the data frame was completed and is not changed by ACKs; `frameType()` and `frameStartMillis()` have no parameter any more (`CURRENT_FRAME` and `FrameCL` are removed); the new `ackMillis()` gives the time of the last ACK; after `restart()` there is no old target data. `RECEIVE_BUFFER_SIZE` is replaced by the build flags `HLK_LD2410_RING_SIZE` and `HLK_LD2410_MAX_FRAME`; ACKs longer than 64 bytes are rejected. New `newData()`, `reqParameters(p)`, `reqFirmwareVersion(v)` and `reqMacAddress(m)` that return `true` on success, `baudValue()` and `baudCode()`. All configuration commands go through one function: every read now checks that the ACK carries its data (before, only `reqAuxControl()` and `reqAutoThresholdStatus()` did), and a command sent outside configuration mode no longer waits the inter-command delay a second time before ending the configuration mode. The internal `write()` (now `sendRaw()`), `sendCommand()`, `commandAccknowledged()` and `setParameters()` are private; new `lastAckReply()` and `lastAckStatus()` for measuring tools. `_dumpLastFrame()`, `_dumpCurrentFrame()` and `_dumpFrame()` are replaced by `dumpFrame(Print&)` and `dumpAckFrame(Print&)`, which always print. New version macros `HLK_LD2410_VERSION` and `HLK_LD2410_VERSION_MAJOR` / `_MINOR` / `_PATCH`. Removed (unused): `readAckFrame()`, `FrameHeadByte` and the `FrameField` values `ACK_FRAME_HEADER`, `ACK_FRAME_TRAILER`, `DAT_FRAME_TRAILER`. The examples use `newData()`, `dataMillis()`, the new read functions and the baud functions; `ack_timing` uses `sendRaw()`, `ackMillis()`, `lastAckReply()` and `lastAckStatus()`; `soak_test` counts the data frames that arrive during configuration commands separately |
+| 1.1.0 | 15.12.2026 | **Major refactoring**, see [What is new in 1.1.0](#whats-new). Frames are read in blocks through a circular buffer, and the last data frame and the last ACK are kept in separate buffers. Changed behaviour: the getters keep the target data during configuration commands; `frameType()` describes the last data frame and never returns `ACK_FRAME`; `frameStartMillis()` is renamed to `dataMillis()` (the old name is deprecated): it is the time the data frame was completed and is not changed by ACKs; `frameType()` and `frameStartMillis()` have no parameter any more (`CURRENT_FRAME` and `FrameCL` are removed); the new `ackMillis()` gives the time of the last ACK; after `restart()` there is no old target data. `RECEIVE_BUFFER_SIZE` is replaced by the build flags `HLK_LD2410_RING_SIZE` and `HLK_LD2410_MAX_FRAME`; ACKs longer than 64 bytes are rejected. New `newData()`, `reqParameters(p)`, `reqFirmwareVersion(v)` and `reqMacAddress(m)` that return `true` on success, `baudValue()` and `baudCode()`. All configuration commands go through one function: every read now checks that the ACK carries its data (before, only `reqAuxControl()` and `reqAutoThresholdStatus()` did), and a command sent outside configuration mode no longer waits the inter-command delay a second time before ending the configuration mode. `write()` is renamed to `sendRaw()`; `sendCommand()`, `commandAccknowledged()` and `setParameters()` are private; new `lastAckReply()` and `lastAckStatus()` for measuring tools. `_dumpLastFrame()`, `_dumpCurrentFrame()` and `_dumpFrame()` are replaced by `dumpFrame(Print&)` and `dumpAckFrame(Print&)`, which always print. New version macros `HLK_LD2410_VERSION` and `HLK_LD2410_VERSION_MAJOR` / `_MINOR` / `_PATCH`. Removed (unused): `readAckFrame()`, `FrameHeadByte` and the `FrameField` values `ACK_FRAME_HEADER`, `ACK_FRAME_TRAILER`, `DAT_FRAME_TRAILER`. Timing measured with `ack_timing` on an LD2410 and an RD-01: an ACK timeout of 50 ms (LD2410) and 100 ms (RD-01) is a safe choice; the inter-command delay is probably not needed and is 0 in all the examples. The examples use `newData()`, `dataMillis()`, the new read functions and the baud functions; `ack_timing` uses `sendRaw()`, `ackMillis()`, `lastAckReply()` and `lastAckStatus()`, and its results on both modules are included; `soak_test` counts the data frames that arrive during configuration commands separately. All examples were tested on real hardware |
 | 1.0.0 | 13.12.2026 | New example `radar_web`: web interface hosted on the ESP32. No changes in the library functions |
 | 0.9.5 | 12.12.2026 | New frame parser that checks every frame and recovers from damaged ones. Light level, OUT pin state and light-assisted control, Bluetooth password, automatic threshold calibration (untested), protocol version. Run-time logger. ACKs matched to their command, retries when entering configuration mode, pause between commands set per object. Default ACK timeout 50 ms (was 120 ms). New examples and automated tests |
 | 0.9.3 | 31.01.2024 | Changes in low level reading, timing between commands to support the RD-01 |

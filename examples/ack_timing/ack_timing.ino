@@ -54,7 +54,11 @@
 
     Send 'r' in the serial monitor to run the test again.
 
-    Wiring: LD2410 TX -> RADAR_RX_PIN, LD2410 RX -> RADAR_TX_PIN, 5V, GND.
+    Results on real modules: ld2410.out.txt (LD2410) and RD-01.out.txt (Ai-Thinker RD-01) in this folder.
+    No pause between the commands was needed on either; the suggested ACK timeout was 50 ms for the LD2410
+    and 100 ms for the RD-01.
+
+    Wiring: LD2410 TX -> RADAR_RX_PIN, LD2410 RX -> RADAR_TX_PIN, 5V, GND (the RD-01 at 3.3 V).
 */
 #include <HLK_LD2410.h>
 
@@ -73,13 +77,13 @@
 
 #define LONG_DELAY_MS 200UL      // pause between the commands while measuring (surely long enough)
 #define LONG_TIMEOUT_MS 1000UL   // wait for an ACK in the session (surely long enough)
-#define ENABLE_TIMEOUT_MS 400UL  // wait for the ACK of "enable config" while reporting; also the longest timeout suggested for it
+#define ENABLE_TIMEOUT_MS 150UL  // wait for the ACK of "enable config" while reporting; also the longest timeout suggested for it
 #define REPORT_INTERVAL_MS 100   // the radar sends a data frame about every 100 ms
 #define REPORT_TIMEOUT_MS 2000UL // give up waiting for a data frame after this time
 #define MAX_FAILURES 5           // give up a step after this many failures
 
-const unsigned long sweepDelays[] = { 100, 50, 30, 20, 10, 5, 2, 0 }; // pauses in ms, descending (A)
-const unsigned long tolerances[] = { 10, 20, 40, 60, 80, 100, 150, 200, 300, ENABLE_TIMEOUT_MS }; // timeouts in ms, ascending (B, C)
+const unsigned long sweepDelays[] = { 50, 30, 20, 10, 5, 2, 1, 0 }; // pauses in ms, descending (A)
+const unsigned long tolerances[] = { 10, 20, 40, 60, 80, 100, ENABLE_TIMEOUT_MS }; // timeouts in ms, ascending (B, C)
 const int N_TOLERANCES = sizeof(tolerances) / sizeof(tolerances[0]);
 
 enum Situation { CONFIG_SESSION, REPORTING_BASIC, REPORTING_ENGINEERING, N_SITUATIONS };

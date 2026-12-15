@@ -2254,7 +2254,7 @@ BAUD_460800 </li>
 <p >Controls Bluetooth function of the module</p>
 <p >Sends the command to turn on/off Bluetooth and waits for reply from the sensor</p>
 <p >If the sensor was already in command mode before calling this function it will remain in command mode</p>
-<p >This feature is not supported on some modules (firmware v1.07.22082218 or is it type 0 of the firmware) or older</p>
+<p >Not supported by some modules and older firmware (e.g. v1.07.22082218) and not by the RD-01</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">state</td><td><a class="el" href="class_h_l_k___l_d2410.html#a865f74f467a85eae9bb948373328115ca924d42517495011820d562094f08b385">HLK_LD2410::BluetoothOff</a> / <a class="el" href="class_h_l_k___l_d2410.html#a865f74f467a85eae9bb948373328115ca3b724e5ea765bebf7c19d3a9c6971e5f" title="as in the datasheet example bytes &quot;01 00&quot; - the datasheet text says 0x0100, the example is right">HLK_LD2410::BluetoothOn</a></td></tr>
@@ -2414,7 +2414,7 @@ BAUD_460800 </li>
 <p>Sets the timeout for waiting for an acknowledgement frame </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">timeout</td><td>Time in ms to wait for a response (ACK frame), default 50 ms</td></tr>
+    <tr><td class="paramname">timeout</td><td>Time in ms to wait for a response (ACK frame), default 50 ms (safe for the LD2410; use 100 ms for the RD-01)</td></tr>
   </table>
   </dd>
 </dl>
@@ -2452,7 +2452,7 @@ BAUD_460800 </li>
   </table>
   </dd>
 </dl>
-<p >Some radars are slower in processing issued commands and have small input buffers (RD-01)</p>
+<p >Measured with the example ack_timing, neither the LD2410 nor the RD-01 needs a pause: the library always waits for the ACK of the previous command first. Kept for modules that might need one.</p>
 
 </div>
 </div>

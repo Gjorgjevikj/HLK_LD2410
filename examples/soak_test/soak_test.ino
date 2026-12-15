@@ -25,8 +25,8 @@
 #define CONFIG_CYCLE_MS 60000UL
 #define REPORT_MS 10000UL
 #define GAP_MS 300UL // the radar sends a frame about every 100 ms
-#define INTER_COMMAND_DELAY_MS 50 // pause between configuration commands
-#define ACK_TIMEOUT_MS 100        // longer than the longest ACK delay measured with ack_timing
+#define INTER_COMMAND_DELAY_MS 0 // pause between configuration commands, not needed (measured with ack_timing)
+#define ACK_TIMEOUT_MS 100       // safe for the LD2410 (50 ms would do) and the RD-01, see ack_timing
 
 const uint16_t BASIC_FRAME_LEN = 23;       // 4 header + 2 length + 13 data + 4 trailer
 const uint16_t ENGINEERING_FRAME_LEN = 45; // 4 header + 2 length + 35 data + 4 trailer

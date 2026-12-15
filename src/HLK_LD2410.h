@@ -5,7 +5,7 @@
   Purpose: Arduino library for the Hi-Link LD2410 24 GHz FMCW radar sensor (also supports Ai-Thinker RD-01)
 
   @author Dejan Gjorgjevikj
-  @version 1.1.0, 12/2026
+  @version 1.1.0, 15.12.2026
 
   This sensor is a Frequency Modulated Continuous Wave radar, which makes it good for presence detection and its sensitivity at different ranges to both static and moving targets can be configured.
 
@@ -36,7 +36,9 @@ Usage:
     and leave it afterwards; for several commands in one session call enableConfigMode() before and
     disableConfigMode() after them. They block until the ACK frame arrives or the frame timeout expires
     (setFrameTimeOut(), default 50 ms per command)
-  - Ai-Thinker RD-01: setInterCommandDelay(50) and setFrameTimeOut(100)
+  - timing (measured with the example ack_timing): the default ACK timeout of 50 ms is a safe choice for the LD2410,
+    use setFrameTimeOut(100) for the Ai-Thinker RD-01; no pause between the commands is needed (setInterCommandDelay(),
+    default 0)
   - logging: setLogger(&Serial, HLK_LD2410::LOG_WARN) - see "Logging" below
   - see the examples folder for complete sketches
 
@@ -72,18 +74,23 @@ History of changes:
                         light level / OUT state and light-assisted OUT control, runtime logger, ACK matched to its command and enableConfigMode() retries,
                         Bluetooth password, automatic threshold calibration (UNTESTED)
     13.12.2026 - v1.0.0 added the example radar_web (web interface hosted on the ESP32), no changes in the library functions
-    13.12.2026 - v1.1.0 frames read through a circular buffer in blocks, separate buffers for the last data frame and the last ACK:
-                        the getters keep the target data during configuration, frameType() describes the last data frame (never ACK_FRAME),
-                        frameStartMillis() renamed to dataMillis() (old name deprecated), the time the data frame was completed,
-                        frameType() / frameStartMillis() without parameter (CURRENT_FRAME, FrameCL removed), new ackMillis(),
-                        no old data after restart(),
-                        RECEIVE_BUFFER_SIZE replaced by the build flags HLK_LD2410_RING_SIZE and HLK_LD2410_MAX_FRAME, ACKs longer than 64 bytes rejected,
-                        new newData(), reqParameters(p), reqFirmwareVersion(v), reqMacAddress(m), baudValue(), baudCode(),
-                        one path for all configuration commands (every read checks the ACK length, no second inter-command delay
-                        before ending the configuration mode), removed the unused readAckFrame(), String dump overloads,
-                        FrameHeadByte and three FrameField values; write() (now sendRaw()), sendCommand(), commandAccknowledged(),
-                        setParameters() private, new lastAckReply(), lastAckStatus(); dumpFrame(Print&) and dumpAckFrame(Print&)
-                        replace _dumpLastFrame(), _dumpCurrentFrame(), _dumpFrame(); version macros HLK_LD2410_VERSION(_MAJOR/_MINOR/_PATCH)
+    15.12.2026 - v1.1.0 major refactoring, tested on real LD2410 and RD-01 modules with all the examples:
+                        - frames are read in blocks through a circular buffer; the last data frame and the last ACK have
+                          separate buffers, so the getters keep the target data during configuration and frameType()
+                          describes the last data frame (never ACK_FRAME); no old data after restart()
+                        - frameStartMillis() renamed to dataMillis() (old name deprecated), the time the frame was completed;
+                          frameType() / frameStartMillis() without parameter (CURRENT_FRAME, FrameCL removed); new ackMillis()
+                        - new newData(), reqParameters(p), reqFirmwareVersion(v), reqMacAddress(m), baudValue(), baudCode()
+                        - one path for all configuration commands: every read checks the ACK length, no second inter-command
+                          delay before ending the configuration mode
+                        - write() renamed to sendRaw(); sendCommand(), commandAccknowledged(), setParameters() private;
+                          new lastAckReply(), lastAckStatus(); dumpFrame(Print&) / dumpAckFrame(Print&) replace
+                          _dumpLastFrame(), _dumpCurrentFrame(), _dumpFrame()
+                        - removed the unused readAckFrame(), the String dump overloads, FrameHeadByte, three FrameField values;
+                          RECEIVE_BUFFER_SIZE replaced by the build flags HLK_LD2410_RING_SIZE and HLK_LD2410_MAX_FRAME
+                        - version macros HLK_LD2410_VERSION(_MAJOR/_MINOR/_PATCH)
+                        - timing measured with ack_timing: ACK timeout 50 ms (LD2410) / 100 ms (RD-01) are safe choices,
+                          the inter-command delay is probably not needed (default 0, the examples use 0)
 
 License:
   Released under the GNU General Public License v3.0 (GPL-3.0),
@@ -634,7 +641,7 @@ public:
     /// <summary>
     /// Sets the timeout for waiting for an acknowledgement frame
     /// </summary>
-    /// <param name="timeout">Time in ms to wait for a response (ACK frame), default 50 ms</param>
+    /// <param name="timeout">Time in ms to wait for a response (ACK frame), default 50 ms (safe for the LD2410; use 100 ms for the RD-01)</param>
     void setFrameTimeOut(unsigned long timeout) { frameTimeOut = timeout; }
 
     /// <summary>
@@ -647,7 +654,8 @@ public:
     /// Sets the minimum time between issuing two successive commands to the radar
     /// </summary>
     /// <param name="interComDelay">Time in milliseconds between two successive commands, default 0</param>
-    /// <remarks>Some radars are slower in processing issued commands and have small input buffers (RD-01)</remarks>
+    /// <remarks>Measured with the example ack_timing, neither the LD2410 nor the RD-01 needs a pause: the library always waits
+    /// for the ACK of the previous command first. Kept for modules that might need one.</remarks>
     void setInterCommandDelay(unsigned long interComDelay) { interCommandDelay = interComDelay; }
 
     /// <summary>
@@ -850,7 +858,7 @@ public:
     /// <remarks>Controls Bluetooth function of the module</remarks>
     /// <remarks>Sends the command to turn on/off Bluetooth and waits for reply from the sensor</remarks>
     /// <remarks>If the sensor was already in command mode before calling this function it will remain in command mode</remarks>
-    /// <remarks>This feature is not supported on some modules (firmware v1.07.22082218 or is it type 0 of the firmware) or older</remarks>
+    /// <remarks>Not supported by some modules and older firmware (e.g. v1.07.22082218) and not by the RD-01</remarks>
     /// <param name="state">HLK_LD2410::BluetoothOff / HLK_LD2410::BluetoothOn</param>
     /// <returns>true on success</returns>
     bool setBluetooth(BluetoothMode state) { return sendCommand(SET_BLUETOOTH, state); } // turn on/off bluetooth
@@ -1127,11 +1135,13 @@ public:
     void dumpAckFrame(Print& out) const;
 
 private:
+    // sends a configuration command without a value / with a 2-byte value (see transact())
     bool sendCommand(RadarCommand command);
     bool sendCommand(RadarCommand command, uint16_t value);
     // checks the ACK in the ACK buffer: the reply word of this command and the status success; leaves the configuration
     // mode unless remainInConfig
     bool commandAccknowledged(RadarCommand command, bool AckFrameReceived, bool remainInConfig);
+    // sends a command with three word / value pairs (setDistanceAndDuration(), setSensitivity())
     bool setParameters(RadarCommand command, uint32_t par0, uint32_t par1, uint32_t par2);
     // prints len bytes in hexadecimal between pre and post, ends the line
     static void dumpBytes(const uint8_t* buff, int len, const char* pre, const char* post, Print& out);
@@ -1154,9 +1164,12 @@ private:
     static_assert(HLK_LD2410_MAX_FRAME % 4 == 0, "HLK_LD2410_MAX_FRAME must be a multiple of 4");
     static_assert(HLK_LD2410_RING_SIZE >= 2 * HLK_LD2410_MAX_FRAME, "HLK_LD2410_RING_SIZE must hold at least 2 frames");
     /// <summary>
-    /// Number of received bytes in the circular buffer that have not been processed yet
+    /// Empties the circular buffer (the bytes in it are dropped)
     /// </summary>
     void clearRing() { ringHead = ringTail = 0; }
+    /// <summary>
+    /// Number of received bytes in the circular buffer that have not been processed yet
+    /// </summary>
     uint16_t ringCount() const { return static_cast<uint16_t>(ringHead - ringTail); }
     /// <summary>
     /// Returns a byte of the circular buffer
@@ -1192,15 +1205,19 @@ private:
     /// <returns>which buffer received a frame, NO_FRAME_READY if no bytes are left</returns>
     FrameReady pollFrame();
     /// <summary>
-    /// Waits for an ACK frame, at most the frame timeout
+    /// Waits for the ACK frame of a command, at most the frame timeout; ACKs of other commands are skipped
     /// </summary>
-    /// <param name="reply">the expected command reply word (command | 0x0100), 0 = any ACK</param>
+    /// <param name="cmd">the command (its ACK carries the reply word cmd | 0x0100)</param>
     /// <returns>true if it has been received, false on timeout</returns>
     bool waitForAck(RadarCommand cmd);
+    // the intra-frame data length of the last ACK
     uint16_t ackDataLength() const { return lastAck[4] | (lastAck[5] << 8); }
+    // the common path of all configuration commands, see HLK_LD2410.cpp
     bool transact(const void* frame, size_t size, RadarCommand cmd, uint16_t minLength = 4,
         void* out = nullptr, size_t outSize = 0, size_t outOffset = 0);
+    // transact() with a command without a value
     bool query(RadarCommand cmd, uint16_t minLength = 4, void* out = nullptr, size_t outSize = 0, size_t outOffset = 0);
+    // ends the configuration mode unless the radar was in it before the command
     void leaveConfigMode(bool wasInConfigMode);
     /// <summary>
     /// Returns the command reply word of an ACK frame
@@ -1248,7 +1265,7 @@ private:
     unsigned long dataFrameTS; ///< millis() when the last data frame was received (completed)
     unsigned long ackFrameTS; ///< millis() when the last ACK frame was received (completed)
     unsigned long frameTimeOut; ///< user settable - timeout in milliseconds to wait for reply (ACK frame) after issuing a command
-    unsigned long interCommandDelay; ///< user settable - minimum time between issued commands to the radar (req for RD-01)
+    unsigned long interCommandDelay; ///< user settable - minimum time between issued commands to the radar (default 0)
     unsigned long lastCommandIssuedAt; ///< the timestamp (milliseconds) when the last command was sent to the radar (per instance)
     Print* logOut; ///< where the log messages go (nullptr = no logging)
     LogLevel logLevel; ///< the most detailed level printed
